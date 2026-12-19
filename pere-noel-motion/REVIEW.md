@@ -1,11 +1,30 @@
 # REVIEW — « Père Noël & Cie »
 
 Publicité de 46 s en motion design isométrique 3D, rendue uniquement avec **HyperFrames**
-(HTML → MP4). Tout ce qu'on voit est construit en code : la 3D low-poly (Three.js, rendue image par image
+(HTML → MP4). Tout ce qu'on voit est construit en code : la 3D (Three.js, rendue image par image
 par HyperFrames), les titres et la carte de suivi (HTML/CSS + GSAP). Aucune image ni vidéo générée par IA.
 
+## Direction visuelle (version 2 : « plus quali, plus mignon »)
+
+- **Style « jouet en pâte à modeler »** : tous les blocs ont des arêtes arrondies et un ombrage lisse
+  (fini le facettage low-poly). Les ombres sont plus douces, et une lumière de contre bleutée détache les volumes de la nuit.
+- **Personnages chibi** : grosses têtes, grands yeux brillants avec reflets, joues roses et petit sourire.
+  - Les lutins ont des chaussures à grelot et un bonnet à pompon.
+  - Le Père Noël a une barbe en nuage et un bonnet tombant.
+  - Les rennes ont un museau clair et une touffe de poils.
+  - Léa porte un pyjama à pois, des chaussons lapin et des couettes. Elle se tourne vers la caméra pour sauter, et la caméra se rapproche d'elle.
+- **Village féerique** :
+  - guirlandes lumineuses multicolores sous chaque toit ;
+  - fenêtres qui rayonnent, avec un reflet chaud sur la neige ;
+  - neige épaisse et bombée sur les toits, toits de couleurs variées ;
+  - îles aux bords adoucis, sapins avec une boule de neige au sommet.
+- **Atmosphère** : il neige pendant les scènes de nuit, le ciel est étoilé avec un scintillement, la lune a un halo,
+  une brume de profondeur adoucit les plans larges et un léger vignettage entoure l'image.
+- **Typographie** : Fredoka, une police ronde et chaleureuse, pour les titres, la carte de suivi et la signature.
+  Le cachet de la lettre est un cœur.
+
 - Vidéo : `renders/pere-noel-cie.mp4` (1920 × 1080, 30 i/s, 1 380 images, H.264 + AAC)
-- Rendre à nouveau : `npm install` puis `npm run render` (≈ 13 min sur 4 cœurs, rendu WebGL logiciel)
+- Rendre à nouveau : `npm install` puis `npm run render` (≈ 16 min sur 4 cœurs, rendu WebGL logiciel)
 - Prévisualiser / éditer dans le Studio : `npm run preview`
 
 ## L'histoire (storyline A, « Une lettre, une nuit »)
@@ -32,7 +51,7 @@ Deux autres pistes sont décrites dans `STORYLINES.md` sans avoir été réalis�
 **Mesuré par outil**
 - `hyperframes lint` : 0 erreur.
 - `hyperframes check` : OK. Il contrôle les erreurs d'exécution, la mise en page, les contrastes WCAG des textes, le temps de lecture des titres et l'audio.
-- Rendu final : 46,0 s, 1 380 images, H.264 1920 × 1080 à 30 i/s, AAC stéréo, 46,5 Mo, rendu en 12 min 52 s.
+- Rendu final : 46,0 s, 1 380 images, H.264 1920 × 1080 à 30 i/s, AAC stéréo, 54,0 Mo, rendu en 15 min 49 s.
 - Mesure de l'audio du MP4 final (`hyperframes audio`) :
   - −15,9 LUFS intégré ;
   - −11,1 LUFS court terme au maximum ;
@@ -40,7 +59,7 @@ Deux autres pistes sont décrites dans `STORYLINES.md` sans avoir été réalis�
   - la plus forte montée tombe à 29,07 s et le pic à 29,28 s, soit le décollage du traîneau, comme prévu.
 
 **Inspecté à l'œil**
-- Planches d'images clés à chaque itération (5 tours), aux temps de la liste QA de `SPEC.md`.
+- Planches d'images clés à chaque itération (8 tours), aux temps de la liste QA de `SPEC.md`, avec des gros plans sur chaque personnage.
 - Une dernière planche a été extraite du MP4 final lui-même.
 
 Corrections faites au fil des tours :
@@ -82,21 +101,21 @@ Corrections faites au fil des tours :
 - **30 s environ**, la transition du quai au premier village. Pendant environ une demi-seconde, on voit surtout
   du ciel avec les pointillés de route, le temps que la caméra tourne de 90°. Le rythme le porte, mais c'est
   le plan le moins dense.
-- **Léa dans le salon** (37–40 s) : elle reste petite dans le cadre. Un plan rapproché de sa réaction
-  renforcerait l'émotion.
+- **Le QG vu de l'intérieur** (15–28 s) : l'usine reste plus sobre que le village. Il n'y a ni guirlandes
+  ni décor festif dans le hall : c'est la prochaine piste d'amélioration.
 
 ## Avertissements laissés volontairement
 
 - `nested_structure_needs_subcomposition` / `timeline_track_too_dense` : le lint suggère de découper titres,
   carte et signature en sous-compositions. Cela n'a aucun effet sur le rendu. Tout le monde 3D partage un seul
   canvas et une seule horloge, ce qui est plus simple à garder synchrone en un seul fichier.
-- `canvas_content_at_edge` : le monde 3D est plein cadre, c'est voulu.
+- `canvas_content_at_edge` : le monde 3D et la couche de neige sont plein cadre, c'est voulu.
 - `KHR_parallel_shader_compile` : avertissement du rendu WebGL logiciel, sans effet.
 
 ## Crédits et licences
 
 - [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0) : moteur de rendu et bruitages.
 - Three.js r187 (MIT, `assets/vendor/three.LICENSE.txt`), GSAP 3.15 (licence standard GreenSock, gratuite).
-- Polices Outfit et Caveat (SIL Open Font License), via Google Fonts.
+- Polices Fredoka et Caveat (SIL Open Font License), via Google Fonts.
 - *Jingle Bells*, James Lord Pierpont, 1857 (domaine public). Arrangement et synthèse originaux.
 - Voix : Kokoro-82M (Apache-2.0), voix `ff_siwis`.

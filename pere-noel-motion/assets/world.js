@@ -67,7 +67,9 @@ const C = {
   rock1: "#4E6A8E",
   rock2: "#3A5070",
   rock3: "#2C3E5A",
-  walls: ["#F3E6CF", "#F6C9A8", "#CFE3EA", "#F2DC9B", "#E9CFC3"],
+  walls: ["#F7E4C6", "#F9C7B5", "#BEE3D7", "#F6DC96", "#D8CCF0", "#F5BCC8"],
+  roofs: ["#B8443A", "#3D7D84", "#7C4F8F", "#C46A3B", "#8C3B2F"],
+  doors: ["#B8443A", "#2F6B5A", "#3E5C9A", "#7A3E2B"],
   roofEdge: "#8C3B2F",
   brick: "#A64B3A",
   brickDark: "#7E3A2E",
@@ -104,6 +106,14 @@ const C = {
   hair: "#5A3A26",
   stone: "#B7C3CF",
   mailbox: "#2E6B57",
+  eye: "#2B1D1A",
+  blush: "#F7A3AE",
+  nose: "#EE9585",
+  noseElf: "#F4AA92",
+  mouth: "#7A3B2E",
+  fluff: "#F6EBDC",
+  deerNose: "#3B2522",
+  hoof: "#3B2A22",
 };
 
 // ---------------------------------------------------------------- materials & geometry
@@ -113,21 +123,98 @@ function mat(c) {
   if (matCache.has(c)) return matCache.get(c);
   let m;
   if (c.startsWith("!")) m = new THREE.MeshBasicMaterial({ color: c.slice(1) });
-  else m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.88, metalness: 0, flatShading: true });
+  else m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.82, metalness: 0 });
   matCache.set(c, m);
   return m;
+}
+
+// Rounded box, after three.js examples/jsm/geometries/RoundedBoxGeometry.js (MIT).
+const _rbN = new THREE.Vector3();
+const _rbF = new THREE.Vector3();
+const _rbT = new THREE.Vector3();
+function rbUv(face, normal, uvAxis, projAxis, radius, side) {
+  const arc = (2 * Math.PI * radius) / 4;
+  const centre = Math.max(side - 2 * radius, 0);
+  _rbT.copy(normal);
+  _rbT[projAxis] = 0;
+  _rbT.normalize();
+  const arcUv = (0.5 * arc) / (arc + centre);
+  const ang = 1.0 - _rbT.angleTo(face) / (Math.PI / 4);
+  if (Math.sign(_rbT[uvAxis]) === 1) return ang * arcUv;
+  return centre / (arc + centre) + arcUv + arcUv * (1.0 - ang);
+}
+function roundedBox(width, height, depth, segments, radius) {
+  radius = Math.min(width / 2, height / 2, depth / 2, radius);
+  const ts = segments * 2 + 1;
+  const base = new THREE.BoxGeometry(1, 1, 1, ts, ts, ts);
+  const g = base.toNonIndexed();
+  base.dispose();
+  const P = g.attributes.position.array;
+  const N = g.attributes.normal.array;
+  const U = g.attributes.uv.array;
+  const bx = width / 2 - radius;
+  const by = height / 2 - radius;
+  const bz = depth / 2 - radius;
+  const half = 0.5 / ts;
+  const faceLen = P.length / 6;
+  for (let i = 0, j = 0; i < P.length; i += 3, j += 2) {
+    const px = P[i];
+    const py = P[i + 1];
+    const pz = P[i + 2];
+    _rbN.set(px - Math.sign(px) * half, py - Math.sign(py) * half, pz - Math.sign(pz) * half).normalize();
+    P[i] = bx * Math.sign(px) + _rbN.x * radius;
+    P[i + 1] = by * Math.sign(py) + _rbN.y * radius;
+    P[i + 2] = bz * Math.sign(pz) + _rbN.z * radius;
+    N[i] = _rbN.x;
+    N[i + 1] = _rbN.y;
+    N[i + 2] = _rbN.z;
+    const side = Math.floor(i / faceLen);
+    const F = _rbF;
+    if (side === 0) {
+      F.set(1, 0, 0);
+      U[j] = rbUv(F, _rbN, "z", "y", radius, depth);
+      U[j + 1] = 1 - rbUv(F, _rbN, "y", "z", radius, height);
+    } else if (side === 1) {
+      F.set(-1, 0, 0);
+      U[j] = 1 - rbUv(F, _rbN, "z", "y", radius, depth);
+      U[j + 1] = 1 - rbUv(F, _rbN, "y", "z", radius, height);
+    } else if (side === 2) {
+      F.set(0, 1, 0);
+      U[j] = 1 - rbUv(F, _rbN, "x", "z", radius, width);
+      U[j + 1] = rbUv(F, _rbN, "z", "x", radius, depth);
+    } else if (side === 3) {
+      F.set(0, -1, 0);
+      U[j] = 1 - rbUv(F, _rbN, "x", "z", radius, width);
+      U[j + 1] = 1 - rbUv(F, _rbN, "z", "x", radius, depth);
+    } else if (side === 4) {
+      F.set(0, 0, 1);
+      U[j] = 1 - rbUv(F, _rbN, "x", "y", radius, width);
+      U[j + 1] = 1 - rbUv(F, _rbN, "y", "x", radius, height);
+    } else {
+      F.set(0, 0, -1);
+      U[j] = rbUv(F, _rbN, "x", "y", radius, width);
+      U[j + 1] = 1 - rbUv(F, _rbN, "y", "x", radius, height);
+    }
+  }
+  return g;
 }
 const geoCache = new Map();
 function G(kind, ...a) {
   const k = kind + ":" + a.join(",");
   let g = geoCache.get(k);
   if (!g) {
-    if (kind === "box") g = new THREE.BoxGeometry(...a);
+    if (kind === "box") {
+      // every block gets soft, toy-like edges
+      const m = Math.min(a[0], a[1], a[2]);
+      const r = Math.min(0.2, m * 0.2);
+      g = r < 0.012 ? new THREE.BoxGeometry(...a) : roundedBox(a[0], a[1], a[2], m > 0.5 ? 2 : 1, r);
+    } else if (kind === "rbox") g = roundedBox(...a);
     else if (kind === "cyl") g = new THREE.CylinderGeometry(...a);
     else if (kind === "sph") g = new THREE.SphereGeometry(...a);
     else if (kind === "tor") g = new THREE.TorusGeometry(...a);
     else if (kind === "cap") g = new THREE.CapsuleGeometry(...a);
     else if (kind === "oct") g = new THREE.OctahedronGeometry(...a);
+    else if (kind === "plane") g = new THREE.PlaneGeometry(...a);
     geoCache.set(k, g);
   }
   return g;
@@ -142,10 +229,10 @@ function mesh(p, geo, m, x = 0, y = 0, z = 0, shadow = true) {
 }
 // y is the bottom of the shape for box / cyl.
 const box = (p, w, h, d, c, x = 0, y = 0, z = 0, sh = true) => mesh(p, G("box", w, h, d), c, x, y + h / 2, z, sh);
-const cyl = (p, rt, rb, h, c, x = 0, y = 0, z = 0, seg = 10, sh = true) =>
-  mesh(p, G("cyl", rt, rb, h, seg), c, x, y + h / 2, z, sh);
-const sph = (p, r, c, x = 0, y = 0, z = 0, seg = 12, sh = true) =>
-  mesh(p, G("sph", r, seg, Math.max(6, Math.round(seg * 0.75))), c, x, y, z, sh);
+const cyl = (p, rt, rb, h, c, x = 0, y = 0, z = 0, seg = 16, sh = true) =>
+  mesh(p, G("cyl", rt, rb, h, Math.max(seg, 12)), c, x, y + h / 2, z, sh);
+const sph = (p, r, c, x = 0, y = 0, z = 0, seg = 16, sh = true) =>
+  mesh(p, G("sph", r, Math.max(seg, 12), Math.max(9, Math.round(Math.max(seg, 12) * 0.75))), c, x, y, z, sh);
 function grp(p, x = 0, y = 0, z = 0) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
@@ -166,7 +253,6 @@ function uniqueMat(color, opts = {}) {
     color,
     roughness: 0.9,
     metalness: 0,
-    flatShading: true,
     transparent: true,
     depthWrite: opts.depthWrite ?? true,
     opacity: 1,
@@ -193,12 +279,19 @@ key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
 key.shadow.bias = -0.0004;
 key.shadow.normalBias = 0.03;
+key.shadow.radius = 3;
 key.shadow.camera.near = 1;
 key.shadow.camera.far = 400;
 scene.add(key);
 scene.add(key.target);
 const warm = new THREE.PointLight("#FFC98A", 0, 40, 1.4);
 scene.add(warm);
+// cool back light: separates round shapes from the night
+const rim = new THREE.DirectionalLight("#9DB8FF", 0.9);
+scene.add(rim);
+scene.add(rim.target);
+// depth haze over the night landscape (near/far set per frame)
+scene.fog = new THREE.Fog("#1C3766", 1e5, 2e5);
 
 // ---------------------------------------------------------------- textures (built after fonts load)
 function canvasTex(w, h, draw) {
@@ -259,6 +352,8 @@ function drawBike(g, cx, cy, s, color) {
   g.restore();
 }
 let TEX = {};
+let GLOW;
+let POOL;
 function buildTextures() {
   TEX.sign = canvasTex(1600, 220, (g, w, h) => {
     g.fillStyle = "#C8202A";
@@ -269,7 +364,7 @@ function buildTextures() {
     roundRect(g, 14, 14, w - 28, h - 28, 18);
     g.stroke();
     g.fillStyle = "#FFF6E8";
-    g.font = "800 128px Outfit";
+    g.font = "700 124px Fredoka";
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText("PÈRE NOËL & CIE", w / 2, h / 2 + 6);
@@ -337,6 +432,24 @@ function buildTextures() {
   TEX.wallpaper.wrapS = THREE.RepeatWrapping;
   TEX.wallpaper.wrapT = THREE.RepeatWrapping;
   TEX.wallpaper.repeat.set(4, 2);
+  TEX.glow = canvasTex(128, 128, (g, w, h) => {
+    const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    r.addColorStop(0, "rgba(255,196,110,0.95)");
+    r.addColorStop(0.35, "rgba(255,170,80,0.4)");
+    r.addColorStop(1, "rgba(255,150,60,0)");
+    g.fillStyle = r;
+    g.fillRect(0, 0, w, h);
+  });
+  TEX.halo = canvasTex(64, 64, (g, w, h) => {
+    const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    r.addColorStop(0, "rgba(255,255,255,1)");
+    r.addColorStop(0.22, "rgba(255,255,255,0.6)");
+    r.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = r;
+    g.fillRect(0, 0, w, h);
+  });
+  GLOW = new THREE.MeshBasicMaterial({ map: TEX.glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5 });
+  POOL = new THREE.MeshBasicMaterial({ map: TEX.glow, color: "#FFB066", transparent: true, depthWrite: false, opacity: 0.2 });
   TEX.blob = canvasTex(256, 256, (g, w, h) => {
     const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
     r.addColorStop(0, "rgba(40,0,0,0.55)");
@@ -350,21 +463,23 @@ function buildTextures() {
 function pine(p, x, z, s = 1, y = 0) {
   const g = grp(p, x, y, z);
   g.scale.setScalar(s);
-  cyl(g, 0.12, 0.16, 0.45, C.trunk, 0, 0, 0, 6);
+  cyl(g, 0.12, 0.16, 0.45, C.trunk, 0, 0, 0, 12);
   const tiers = [
     [0.95, 1.15, 0.35],
     [0.76, 1.0, 0.95],
     [0.54, 0.86, 1.5],
   ];
   for (const [r, h, y0] of tiers) {
-    cyl(g, 0, r, h, C.pine, 0, y0, 0, 7);
-    cyl(g, 0, r * 0.53, h * 0.5, C.snow, 0, y0 + h * 0.5, 0, 7);
+    cyl(g, 0, r, h, C.pine, 0, y0, 0, 16);
+    // soft snow cap on every tier
+    cyl(g, 0, r * 0.56, h * 0.5, C.snow, 0, y0 + h * 0.5 + 0.004, 0, 16);
   }
+  sph(g, 0.085, C.snow, 0, 2.37, 0, 12);
   return g;
 }
 
 // Gable roof on a group, ridge along local x (or z when ridgeX is false). Returns its rise.
-function gableRoof(g, w, d, y, wallColor, ridgeX = true) {
+function gableRoof(g, w, d, y, wallColor, ridgeX = true, roofColor = C.roofEdge) {
   const r = grp(g, 0, y, 0);
   const L = ridgeX ? w : d;
   const S = ridgeX ? d : w;
@@ -375,11 +490,15 @@ function gableRoof(g, w, d, y, wallColor, ridgeX = true) {
   const len = s / Math.cos(p);
   for (const sgn of [1, -1]) {
     const cy = rise - (s / 2) * Math.tan(p);
-    const slab = mesh(r, G("box", L + 0.5, 0.16, len), C.roofEdge, 0, cy, (sgn * s) / 2);
+    const slab = mesh(r, G("box", L + 0.5, 0.16, len), roofColor, 0, cy, (sgn * s) / 2);
     slab.rotation.x = sgn * p;
-    const snow = mesh(r, G("box", L + 0.38, 0.16, len - 0.08), C.snow, 0, cy + Math.cos(p) * 0.15, (sgn * s) / 2 + sgn * Math.sin(p) * 0.15);
+    // a thick, pillowy blanket of snow
+    const snow = mesh(r, G("rbox", L + 0.4, 0.3, len - 0.02, 2, 0.14), C.snow, 0, cy + Math.cos(p) * 0.21, (sgn * s) / 2 + sgn * Math.sin(p) * 0.21);
     snow.rotation.x = sgn * p;
   }
+  // snow roll along the ridge
+  const roll = mesh(r, G("cap", 0.17, L + 0.08, 6, 16), C.snow, 0, rise + 0.16, 0);
+  roll.rotation.z = Math.PI / 2;
   const shape = new THREE.Shape();
   shape.moveTo(-S / 2, 0);
   shape.lineTo(S / 2, 0);
@@ -389,7 +508,7 @@ function gableRoof(g, w, d, y, wallColor, ridgeX = true) {
   geo.rotateY(Math.PI / 2);
   geo.translate(-L / 2, 0, 0);
   mesh(r, geo, wallColor);
-  return rise;
+  return { rise, eave: s };
 }
 
 function windowOn(g, face, u, y, half, lit = true, ww = 0.52, wh = 0.62) {
@@ -403,17 +522,28 @@ function windowOn(g, face, u, y, half, lit = true, ww = 0.52, wh = 0.62) {
   box(wg, ww, wh, 0.07, lit ? "!" + C.lit : C.dark, 0, -wh / 2, 0, false);
   box(wg, 0.045, wh, 0.09, C.frame, 0, -wh / 2, 0, false);
   box(wg, ww, 0.045, 0.09, C.frame, 0, -0.022, 0, false);
-  box(wg, ww + 0.24, 0.09, 0.2, C.snow, 0, -wh / 2 - 0.12, 0.06, false);
+  box(wg, ww + 0.24, 0.1, 0.22, C.snow, 0, -wh / 2 - 0.12, 0.06, false);
+  if (lit) {
+    // warm halo on the wall and a pool of light on the snow
+    const halo = mesh(wg, G("plane", ww * 2.4, wh * 2.2), GLOW, 0, -wh / 2, 0.09, false);
+    halo.renderOrder = 2;
+    const pool = mesh(wg, G("plane", ww * 3.4, 1.7), POOL, 0, -y + 0.045, 0.95, false);
+    pool.rotation.x = -Math.PI / 2;
+    pool.renderOrder = 2;
+  }
   return wg;
 }
 
-// A house: walls, base, gable roof, windows on its two visible faces, a door, a chimney.
+// A house: walls, base, gable roof, windows on its two visible faces, a door, a chimney, fairy lights.
+const bulbList = [];
+const lampList = [];
 function house(p, o) {
   const g = grp(p, o.x, 0, o.z);
   const { w, d, h } = o;
   box(g, w + 0.12, 0.28, d + 0.12, C.stone, 0, 0, 0);
   box(g, w, h, d, o.wall, 0, 0.0, 0);
-  const rise = gableRoof(g, w, d, h, o.wall, o.ridgeX);
+  const roof = gableRoof(g, w, d, h, o.wall, o.ridgeX, o.roof || C.roofEdge);
+  const rise = roof.rise;
   // chimney
   const cx = o.chimney[0];
   const cz = o.chimney[1];
@@ -424,30 +554,44 @@ function house(p, o) {
   box(g, cw - 0.12, 0.02, cw - 0.12, C.soot, cx, topY, cz, false);
   // door on +z
   const dx = o.doorX ?? -w * 0.18;
-  box(g, 0.66, 1.2, 0.07, C.door, dx, 0.28, d / 2 + 0.02);
-  sph(g, 0.035, C.gold, dx + 0.22, 0.86, d / 2 + 0.08, 6, false);
+  box(g, 0.66, 1.2, 0.08, o.door || C.door, dx, 0.28, d / 2 + 0.02);
+  sph(g, 0.04, C.gold, dx + 0.22, 0.86, d / 2 + 0.09, 10, false);
   box(g, 0.9, 0.12, 0.5, C.stone, dx, 0, d / 2 + 0.28);
   // windows
   const lit = o.lit ?? [true, true, true];
   windowOn(g, "z", w * 0.24, h * 0.78, d / 2, lit[0]);
   windowOn(g, "x", -d * 0.18, h * 0.78, w / 2, lit[1]);
   if (d > 2.4) windowOn(g, "x", d * 0.24, h * 0.78, w / 2, lit[2]);
+  // fairy lights along the eave that faces the camera
+  const L = o.ridgeX ? w + 0.5 : d + 0.5;
+  const n = Math.max(6, Math.round(L / 0.3));
+  const ey = h - 0.215 - 0.1;
+  const ox = p.position.x + o.x;
+  const oz = p.position.z + o.z;
+  const c0 = Math.floor((o.x * 7.1 + o.z * 3.3 + 100) % 5);
+  for (let k = 0; k < n; k++) {
+    const a = -L / 2 + 0.12 + ((L - 0.24) * k) / (n - 1);
+    const sag = 0.07 * Math.abs(Math.sin((Math.PI * k) / 3));
+    const along = o.ridgeX ? [a, roof.eave + 0.03] : [roof.eave + 0.03, -a];
+    bulbList.push({ x: ox + along[0], y: ey - sag, z: oz + along[1], c: (c0 + k) % 5 });
+  }
   const chimneyTop = V(o.x + cx, topY, o.z + cz).add(p.position);
   return { g, chimneyTop, roofY: h + rise, rise, w, d, h };
 }
 
 function island(p, w, d) {
-  box(p, w, 0.55, d, C.snow, 0, -0.55, 0);
-  box(p, w - 0.4, 2.2, d - 0.4, C.rock1, 0, -2.75, 0);
-  box(p, (w - 0.4) * 0.74, 1.8, (d - 0.4) * 0.74, C.rock2, 0, -4.55, 0);
-  box(p, (w - 0.4) * 0.44, 1.5, (d - 0.4) * 0.44, C.rock3, 0, -6.05, 0);
-  box(p, (w - 0.4) * 0.18, 1.2, (d - 0.4) * 0.18, C.rock3, 0, -7.25, 0);
+  mesh(p, G("rbox", w, 0.7, d, 3, 0.34), C.snow, 0, -0.35, 0);
+  mesh(p, G("rbox", w - 0.4, 2.2, d - 0.4, 2, 0.5), C.rock1, 0, -1.7, 0);
+  mesh(p, G("rbox", (w - 0.4) * 0.74, 1.9, (d - 0.4) * 0.74, 2, 0.45), C.rock2, 0, -3.65, 0);
+  mesh(p, G("rbox", (w - 0.4) * 0.44, 1.6, (d - 0.4) * 0.44, 2, 0.4), C.rock3, 0, -5.3, 0);
+  mesh(p, G("rbox", (w - 0.4) * 0.18, 1.3, (d - 0.4) * 0.18, 2, 0.3), C.rock3, 0, -6.6, 0);
 }
 
 function lamp(p, x, z) {
-  cyl(p, 0.05, 0.07, 1.5, "#2C2F3A", x, 0, z, 6);
+  cyl(p, 0.05, 0.07, 1.5, "#2C2F3A", x, 0, z, 12);
   box(p, 0.24, 0.2, 0.24, "#2C2F3A", x, 1.5, z);
-  sph(p, 0.11, "!#FFE2A0", x, 1.62, z, 8, false);
+  sph(p, 0.11, "!#FFE2A0", x, 1.62, z, 14, false);
+  lampList.push({ x: p.position.x + x, y: 1.62, z: p.position.z + z });
 }
 
 const villages = [];
@@ -456,6 +600,7 @@ function village(cx, cz, size, seed, lea = false) {
   const g = grp(scene, cx, 0, cz);
   island(g, size, size);
   const R = rng(seed);
+  const R2 = rng(seed * 31 + 5);
   const houses = [];
   // street cross
   box(g, size - 1.2, 0.03, 1.3, C.path, 0, 0, size * 0.18);
@@ -481,6 +626,8 @@ function village(cx, cz, size, seed, lea = false) {
           d,
           h,
           wall: C.walls[Math.floor(R() * C.walls.length)],
+          roof: C.roofs[Math.floor(R2() * C.roofs.length)],
+          door: C.doors[Math.floor(R2() * C.doors.length)],
           ridgeX,
           chimney: [w * (R() < 0.5 ? 0.25 : -0.25), ridgeX ? -d * 0.18 : d * 0.15],
           lit: [R() < 0.8, R() < 0.6, R() < 0.7],
@@ -509,38 +656,78 @@ function village(cx, cz, size, seed, lea = false) {
   return v;
 }
 
-// --- characters
+// --- characters: chibi proportions, big glossy eyes, rosy cheeks
 function eyes(p, y, z, sep = 0.07, r = 0.028) {
   sph(p, r, C.ink, -sep, y, z, 6, false);
   sph(p, r, C.ink, sep, y, z, 6, false);
 }
+const _Z = V(0, 0, 1);
+// A feature stuck on a sphere of radius r, in direction dir (local +z is the face).
+function onSphere(p, r, dir, geo, m, scale) {
+  const n = V(...dir).normalize();
+  const o = mesh(p, geo, m, n.x * r, n.y * r, n.z * r, false);
+  o.quaternion.setFromUnitVectors(_Z, n);
+  if (scale) o.scale.set(...scale);
+  return o;
+}
+function face(head, r, o = {}) {
+  const sep = o.sep ?? 0.36;
+  const ey = o.ey ?? 0.04;
+  for (const s of [-1, 1]) {
+    onSphere(head, r * 0.96, [s * sep, ey, 0.93], G("sph", r * 0.155, 16, 12), C.eye, [0.88, 1.16, 0.55]);
+    onSphere(head, r * 1.05, [s * sep + 0.07, ey + 0.1, 0.93], G("sph", r * 0.05, 10, 8), "!#FFFFFF");
+    onSphere(head, r * 1.035, [s * sep - 0.05, ey - 0.07, 0.93], G("sph", r * 0.025, 8, 6), "!#FFFFFF");
+    onSphere(head, r * 0.975, [s * (sep + 0.22), ey - 0.27, 0.8], G("sph", r * 0.16, 14, 10), "!" + C.blush, [1, 0.6, 0.3]);
+  }
+  if (o.nose) onSphere(head, r * 0.98, [0, ey - 0.16, 1], G("sph", r * o.nose, 12, 10), o.noseColor || C.nose);
+  if (o.mouth !== false) {
+    const m = onSphere(head, r * 0.985, [0, ey - 0.36, 0.93], G("tor", r * 0.1, r * 0.024, 6, 14, Math.PI), C.mouth);
+    m.rotateZ(Math.PI);
+  }
+}
+
 function elf(p, x, z, ry = 0, hat = C.red) {
   const g = grp(p, x, 0, z);
   g.rotation.y = ry;
+  // curly shoes and striped stockings
   for (const s of [-1, 1]) {
-    cyl(g, 0.065, 0.065, 0.34, "#2B5E45", s * 0.1, 0.02, 0, 6);
-    box(g, 0.13, 0.08, 0.22, C.woodDark, s * 0.1, 0, 0.04);
+    cyl(g, 0.055, 0.055, 0.26, C.white, s * 0.1, 0.06, 0, 12);
+    for (const yy of [0.1, 0.2]) cyl(g, 0.058, 0.058, 0.045, C.red, s * 0.1, yy, 0, 12);
+    const shoe = sph(g, 0.085, C.woodDark, s * 0.1, 0.06, 0.05, 14);
+    shoe.scale.set(0.95, 0.62, 1.45);
+    sph(g, 0.03, C.gold, s * 0.1, 0.1, 0.17, 8, false);
   }
-  cyl(g, 0.19, 0.27, 0.5, C.green, 0, 0.34, 0, 9);
-  cyl(g, 0.255, 0.265, 0.07, C.woodDark, 0, 0.42, 0, 9);
-  sph(g, 0.035, C.gold, 0, 0.455, 0.26, 6, false);
-  const head = grp(g, 0, 1.03, 0);
-  sph(head, 0.2, C.skin, 0, 0, 0, 12);
-  eyes(head, 0.02, 0.18);
+  // round tunic, belt, collar
+  const tunic = sph(g, 0.27, C.green, 0, 0.5, 0, 22);
+  tunic.scale.set(1, 1.0, 0.92);
+  mesh(g, G("tor", 0.25, 0.045, 10, 24), C.woodDark, 0, 0.42, 0).rotation.x = Math.PI / 2;
+  box(g, 0.11, 0.1, 0.05, C.gold, 0, 0.37, 0.245, false);
+  mesh(g, G("tor", 0.17, 0.06, 10, 22), hat === C.red ? C.red : C.gold, 0, 0.73, 0).rotation.x = Math.PI / 2;
+  // big head
+  const head = grp(g, 0, 1.0, 0);
+  sph(head, 0.3, C.skin, 0, 0, 0, 26);
+  face(head, 0.3, { nose: 0.085, noseColor: C.noseElf });
   for (const s of [-1, 1]) {
-    const ear = mesh(head, G("cyl", 0, 0.05, 0.16, 5), C.skin, s * 0.21, 0.03, 0);
+    const ear = mesh(head, G("cyl", 0, 0.075, 0.22, 12), C.skin, s * 0.31, 0.02, -0.02);
     ear.rotation.z = -s * 1.2;
+    ear.scale.set(1, 1, 0.55);
   }
-  cyl(head, 0.205, 0.205, 0.06, C.white, 0, 0.1, 0, 12);
-  const hatM = cyl(head, 0, 0.19, 0.42, hat, 0, 0.14, 0, 9);
-  hatM.rotation.z = 0.25;
-  sph(head, 0.055, C.white, 0.1, 0.52, 0, 8);
+  // floppy hat with a pompom
+  const brim = mesh(head, G("tor", 0.26, 0.07, 10, 26), C.white, 0, 0.15, -0.01);
+  brim.rotation.x = Math.PI / 2 - 0.12;
+  const hg = grp(head, 0, 0.17, -0.03);
+  hg.rotation.set(-0.32, 0, 0.22);
+  cyl(hg, 0.1, 0.27, 0.32, hat, 0, 0, 0, 20);
+  const tip = grp(hg, 0, 0.3, 0);
+  tip.rotation.z = -0.75;
+  cyl(tip, 0, 0.1, 0.3, hat, 0, 0, 0, 16);
+  sph(tip, 0.075, C.white, 0, 0.3, 0, 14);
   const arms = [];
   for (const s of [-1, 1]) {
-    const a = grp(g, s * 0.24, 0.78, 0);
-    cyl(a, 0.05, 0.05, 0.36, C.green, 0, -0.36, 0, 6);
-    sph(a, 0.06, C.skin, 0, -0.4, 0, 6);
-    a.rotation.z = s * 0.25;
+    const a = grp(g, s * 0.25, 0.66, 0);
+    mesh(a, G("cap", 0.065, 0.18, 6, 12), C.green, 0, -0.15, 0);
+    sph(a, 0.075, hat === C.red ? C.red : C.gold, 0, -0.31, 0, 14);
+    a.rotation.z = s * 0.35;
     arms.push(a);
   }
   return { g, head, armL: arms[0], armR: arms[1] };
@@ -548,33 +735,57 @@ function elf(p, x, z, ry = 0, hat = C.red) {
 
 function santa(p, x, y, z) {
   const g = grp(p, x, y, z);
-  // seated, facing +x
-  cyl(g, 0.36, 0.44, 0.62, C.red, 0, 0.0, 0, 12);
-  cyl(g, 0.45, 0.45, 0.1, C.white, 0, 0.0, 0, 12);
-  cyl(g, 0.4, 0.42, 0.1, C.ink, 0, 0.26, 0, 12);
-  box(g, 0.12, 0.1, 0.06, C.gold, 0.4, 0.26, 0);
+  // seated, facing +x: a round red belly
+  const belly = sph(g, 0.46, C.red, 0, 0.36, 0, 26);
+  belly.scale.set(1.02, 0.92, 1);
+  mesh(g, G("tor", 0.42, 0.075, 10, 28), C.white, 0, 0.06, 0).rotation.x = Math.PI / 2;
+  mesh(g, G("tor", 0.445, 0.05, 10, 28), C.ink, 0, 0.33, 0).rotation.x = Math.PI / 2;
+  box(g, 0.08, 0.17, 0.2, C.gold, 0.47, 0.25, 0, false);
   for (const s of [-1, 1]) {
-    // legs forward
-    rod(g, [0.05, 0.1, s * 0.18], [0.55, 0.08, s * 0.2], 0.11, C.red);
-    box(g, 0.22, 0.18, 0.16, C.ink, 0.62, -0.02, s * 0.2);
+    // legs forward, round boots
+    rod(g, [0.12, 0.12, s * 0.2], [0.56, 0.1, s * 0.22], 0.12, C.red, 14);
+    const boot = sph(g, 0.14, C.ink, 0.66, 0.06, s * 0.22, 14);
+    boot.scale.set(1.35, 0.8, 1);
   }
-  const head = grp(g, 0, 0.86, 0);
-  sph(head, 0.24, C.skin, 0, 0, 0, 14);
-  const beard = sph(head, 0.24, C.white, 0.1, -0.12, 0, 12);
-  beard.scale.set(0.9, 1.05, 1.05);
-  sph(head, 0.05, "#E89A8A", 0.24, 0.02, 0, 8);
-  eyes(head, 0.06, 0, 0.08, 0.026);
-  head.children[head.children.length - 1].position.set(0.21, 0.07, 0.08);
-  head.children[head.children.length - 2].position.set(0.21, 0.07, -0.08);
-  cyl(head, 0.25, 0.25, 0.09, C.white, 0, 0.12, 0, 14);
-  const hat = cyl(head, 0, 0.23, 0.46, C.red, -0.04, 0.17, 0, 12);
-  hat.rotation.z = 0.45;
-  sph(head, 0.075, C.white, -0.24, 0.56, 0, 8);
+  const head = grp(g, 0.03, 0.98, 0);
+  const hf = grp(head);
+  hf.rotation.y = Math.PI / 2; // the face looks along +x
+  sph(hf, 0.33, C.skin, 0, 0, 0, 26);
+  face(hf, 0.33, { mouth: false, ey: 0.12, nose: 0.13, noseColor: C.nose });
+  // fluffy beard, moustache, eyebrows
+  for (const [dx, dy, dz, r] of [
+    [0, -0.62, 0.7, 0.21],
+    [-0.36, -0.5, 0.66, 0.18],
+    [0.36, -0.5, 0.66, 0.18],
+    [-0.64, -0.26, 0.6, 0.15],
+    [0.64, -0.26, 0.6, 0.15],
+    [0, -0.92, 0.42, 0.18],
+    [-0.3, -0.82, 0.4, 0.15],
+    [0.3, -0.82, 0.4, 0.15],
+  ])
+    onSphere(hf, 0.33, [dx, dy, dz], G("sph", r, 16, 12), C.white);
+  for (const s of [-1, 1]) {
+    const m = onSphere(hf, 0.34, [s * 0.16, -0.12, 0.98], G("sph", 0.085, 14, 10), C.white, [1.45, 0.72, 0.8]);
+    m.rotateZ(s * -0.3);
+    const b = onSphere(hf, 0.335, [s * 0.36, 0.42, 0.85], G("sph", 0.05, 10, 8), C.white, [1.5, 0.6, 0.6]);
+    b.rotateZ(s * 0.25);
+  }
+  // hat: fur brim, slouchy cone, pompom
+  const brim = mesh(hf, G("tor", 0.3, 0.085, 10, 28), C.white, 0, 0.18, -0.02);
+  brim.rotation.x = Math.PI / 2 - 0.1;
+  const hg = grp(hf, 0, 0.2, -0.04);
+  hg.rotation.x = -0.45;
+  cyl(hg, 0.12, 0.3, 0.34, C.red, 0, 0, 0, 22);
+  const tip = grp(hg, 0, 0.32, 0);
+  tip.rotation.x = -0.9;
+  cyl(tip, 0, 0.12, 0.34, C.red, 0, 0, 0, 18);
+  sph(tip, 0.095, C.white, 0, 0.34, 0, 14);
   const arms = [];
   for (const s of [-1, 1]) {
-    const a = grp(g, 0.05, 0.52, s * 0.4);
-    rod(a, [0, 0, 0], [0.42, -0.14, -s * 0.12], 0.085, C.red);
-    sph(a, 0.08, C.white, 0.46, -0.16, -s * 0.13, 8);
+    const a = grp(g, 0.05, 0.52, s * 0.42);
+    rod(a, [0, 0, 0], [0.4, -0.14, -s * 0.12], 0.095, C.red, 14);
+    mesh(a, G("tor", 0.08, 0.04, 8, 16), C.white, 0.4, -0.14, -s * 0.12).rotation.y = Math.PI / 2;
+    sph(a, 0.085, C.ink, 0.47, -0.16, -s * 0.13, 14);
     arms.push(a);
   }
   return { g, head, arms };
@@ -583,84 +794,131 @@ function santa(p, x, y, z) {
 function reindeer(p, x, z) {
   const g = grp(p, x, 0, z);
   const body = grp(g, 0, 0, 0);
-  const torso = mesh(body, G("cap", 0.22, 0.6, 6, 10), C.deer, 0, 0.88, 0);
+  const torso = mesh(body, G("cap", 0.27, 0.46, 8, 18), C.deer, 0, 0.88, 0);
   torso.rotation.z = Math.PI / 2;
-  const belly = mesh(body, G("cap", 0.16, 0.42, 4, 8), C.deerLight, 0, 0.8, 0);
-  belly.rotation.z = Math.PI / 2;
-  rod(body, [0.32, 0.96, 0], [0.5, 1.32, 0], 0.1, C.deer);
-  const head = grp(body, 0.58, 1.38, 0);
-  const hm = mesh(head, G("cap", 0.12, 0.16, 4, 8), C.deer, 0.06, 0, 0);
-  hm.rotation.z = Math.PI / 2 - 0.3;
-  sph(head, 0.05, C.ink, 0.2, -0.05, 0, 6, false);
-  sph(head, 0.025, C.ink, 0.08, 0.06, 0.1, 5, false);
-  sph(head, 0.025, C.ink, 0.08, 0.06, -0.1, 5, false);
+  const belly = sph(body, 0.22, C.deerLight, 0.02, 0.78, 0, 18);
+  belly.scale.set(1.55, 0.75, 1.08);
+  sph(body, 0.17, C.fluff, 0.34, 0.94, 0, 16);
+  sph(body, 0.11, C.fluff, -0.5, 1.02, 0, 14);
+  rod(body, [0.3, 0.98, 0], [0.46, 1.24, 0], 0.13, C.deer, 14);
+  const head = grp(body, 0.54, 1.38, 0);
+  const hf = grp(head);
+  hf.rotation.y = Math.PI / 2;
+  sph(hf, 0.25, C.deer, 0, 0, 0, 24);
+  const muzzle = sph(hf, 0.16, C.deerLight, 0, -0.1, 0.17, 18);
+  muzzle.scale.set(1.1, 0.85, 1);
+  sph(hf, 0.07, C.deerNose, 0, -0.03, 0.31, 14);
+  sph(hf, 0.022, "!#FFFFFF", 0.025, 0.0, 0.37, 8, false);
+  face(hf, 0.25, { mouth: false, ey: 0.2, sep: 0.44 });
   for (const s of [-1, 1]) {
-    rod(head, [-0.02, 0.1, s * 0.06], [-0.1, 0.4, s * 0.2], 0.022, C.antler, 5);
-    rod(head, [-0.06, 0.26, s * 0.13], [0.06, 0.42, s * 0.16], 0.018, C.antler, 5);
-    rod(head, [-0.1, 0.4, s * 0.2], [-0.22, 0.52, s * 0.22], 0.018, C.antler, 5);
-    const ear = mesh(head, G("cyl", 0, 0.045, 0.14, 5), C.deer, -0.04, 0.08, s * 0.11);
-    ear.rotation.x = s * 1.1;
+    const ear = sph(hf, 0.08, C.deer, s * 0.28, 0.12, -0.04, 14);
+    ear.scale.set(1.6, 0.55, 0.7);
+    ear.rotation.z = s * 0.4;
+    // antlers
+    rod(head, [-0.04, 0.18, s * 0.09], [-0.12, 0.48, s * 0.22], 0.032, C.antler, 10);
+    rod(head, [-0.08, 0.33, s * 0.15], [0.05, 0.5, s * 0.19], 0.026, C.antler, 10);
+    rod(head, [-0.12, 0.48, s * 0.22], [-0.24, 0.58, s * 0.24], 0.026, C.antler, 10);
+    sph(head, 0.032, C.antler, -0.12, 0.48, s * 0.22, 10);
   }
-  mesh(body, G("tor", 0.12, 0.035, 6, 12), C.red, 0.34, 1.0, 0).rotation.set(0, Math.PI / 2, 0.6);
-  sph(body, 0.05, C.gold, 0.42, 0.92, 0, 8);
-  sph(body, 0.07, C.white, -0.43, 0.98, 0, 8);
+  mesh(body, G("tor", 0.14, 0.045, 10, 20), C.red, 0.36, 1.04, 0).rotation.set(0, Math.PI / 2, 0.6);
+  sph(body, 0.065, C.gold, 0.46, 0.95, 0, 12);
   const legs = [];
   for (const [lx, lz] of [
-    [0.24, 0.1],
-    [0.24, -0.1],
-    [-0.24, 0.1],
-    [-0.24, -0.1],
+    [0.24, 0.11],
+    [0.24, -0.11],
+    [-0.24, 0.11],
+    [-0.24, -0.11],
   ]) {
     const l = grp(body, lx, 0.78, lz);
-    cyl(l, 0.045, 0.04, 0.7, C.deer, 0, -0.7, 0, 6);
-    cyl(l, 0.05, 0.05, 0.08, C.ink, 0, -0.74, 0, 6);
+    cyl(l, 0.055, 0.05, 0.7, C.deer, 0, -0.7, 0, 12);
+    cyl(l, 0.058, 0.062, 0.1, C.hoof, 0, -0.76, 0, 12);
     legs.push(l);
   }
   return { g, body, head, legs };
 }
 
+// radius of Léa's pyjama at height y (cone over a squashed sphere)
+const leaR = (y) => (y >= 0.3 ? 0.25 - ((y - 0.3) / 0.36) * 0.1 : 0.25 * Math.sqrt(Math.max(0, 1 - ((y - 0.3) / 0.15) ** 2)));
 function lea(p, x, z) {
   const g = grp(p, x, 0, z);
   const body = grp(g);
+  // bunny slippers
   for (const s of [-1, 1]) {
-    cyl(body, 0.07, 0.07, 0.3, C.pink, s * 0.09, 0.0, 0, 6);
-    box(body, 0.12, 0.07, 0.18, C.white, s * 0.09, 0, 0.03);
+    cyl(body, 0.06, 0.06, 0.26, C.pink, s * 0.09, 0.04, 0, 12);
+    const sl = sph(body, 0.085, C.white, s * 0.09, 0.05, 0.04, 14);
+    sl.scale.set(0.95, 0.68, 1.4);
+    for (const e of [-1, 1]) {
+      const ear = mesh(body, G("cap", 0.022, 0.07, 4, 8), C.white, s * 0.09 + e * 0.03, 0.15, 0.01);
+      ear.rotation.z = e * 0.25;
+    }
   }
-  cyl(body, 0.17, 0.25, 0.48, C.pink, 0, 0.28, 0, 10);
-  for (let i = 0; i < 3; i++) sph(body, 0.025, C.white, 0, 0.42 + i * 0.12, 0.2 - i * 0.015, 5, false);
-  const head = grp(body, 0, 0.96, 0);
-  sph(head, 0.21, C.skin, 0, 0, 0, 14);
-  const hair = sph(head, 0.225, C.hair, 0, 0.04, -0.03, 14);
-  hair.scale.set(1, 0.95, 1);
-  sph(head, 0.21, C.skin, 0, -0.02, 0.05, 12);
-  eyes(head, 0.0, 0.2, 0.075, 0.026);
+  // pyjama with polka dots
+  const skirt = sph(body, 0.25, C.pink, 0, 0.3, 0, 22);
+  skirt.scale.set(1, 0.6, 1);
+  cyl(body, 0.15, 0.25, 0.36, C.pink, 0, 0.3, 0, 22);
+  for (const [dx, dy] of [
+    [-0.1, 0.36],
+    [0.09, 0.44],
+    [-0.02, 0.55],
+    [0.15, 0.3],
+    [-0.17, 0.26],
+  ])
+    sph(body, 0.026, C.white, dx, dy, Math.sqrt(Math.max(0, leaR(dy) ** 2 - dx * dx)) + 0.004, 8, false);
+  mesh(body, G("tor", 0.12, 0.035, 8, 20), C.white, 0, 0.65, 0).rotation.x = Math.PI / 2;
+  // big head, fringe, pigtails
+  const head = grp(body, 0, 0.92, 0);
+  sph(head, 0.3, C.skin, 0, 0, 0, 26);
+  const hair = sph(head, 0.318, C.hair, 0, 0.05, -0.05, 26);
+  hair.scale.set(1.02, 0.98, 1);
+  const fringe = sph(head, 0.2, C.hair, 0, 0.2, 0.15, 18);
+  fringe.scale.set(1.35, 0.5, 0.75);
+  face(head, 0.3, { ey: -0.02 });
   for (const s of [-1, 1]) {
-    sph(head, 0.09, C.hair, s * 0.24, 0.02, -0.04, 8);
-    sph(head, 0.04, C.red, s * 0.2, 0.08, -0.02, 6);
+    const tail = sph(head, 0.13, C.hair, s * 0.36, -0.02, -0.06, 16);
+    tail.scale.set(0.9, 1.15, 0.9);
+    sph(head, 0.055, C.red, s * 0.29, 0.08, -0.04, 12);
   }
   const arms = [];
   for (const s of [-1, 1]) {
-    const a = grp(body, s * 0.2, 0.7, 0);
-    cyl(a, 0.05, 0.05, 0.32, C.pink, 0, -0.32, 0, 6);
-    sph(a, 0.055, C.skin, 0, -0.36, 0, 6);
+    const a = grp(body, s * 0.2, 0.62, 0);
+    mesh(a, G("cap", 0.055, 0.17, 6, 12), C.pink, 0, -0.14, 0);
+    sph(a, 0.06, C.skin, 0, -0.29, 0, 12);
     a.rotation.z = s * 0.3;
     arms.push(a);
   }
   return { g, body, head, arms };
 }
 
+let HEART;
+function heartGeo() {
+  if (HEART) return HEART;
+  const s = new THREE.Shape();
+  s.moveTo(0, -0.5);
+  s.bezierCurveTo(-0.12, -0.36, -0.5, -0.12, -0.5, 0.16);
+  s.bezierCurveTo(-0.5, 0.44, -0.2, 0.56, 0, 0.3);
+  s.bezierCurveTo(0.2, 0.56, 0.5, 0.44, 0.5, 0.16);
+  s.bezierCurveTo(0.5, -0.12, 0.12, -0.36, 0, -0.5);
+  HEART = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3, curveSegments: 12 });
+  HEART.center();
+  return HEART;
+}
+
 function envelope(p, seal = true) {
   const g = grp(p);
-  box(g, 0.9, 0.05, 0.62, C.white, 0, -0.025, 0);
+  box(g, 0.9, 0.06, 0.62, C.white, 0, -0.03, 0);
   const shape = new THREE.Shape();
   shape.moveTo(-0.45, 0);
   shape.lineTo(0.45, 0);
   shape.lineTo(0, 0.36);
   shape.closePath();
-  const flap = mesh(g, new THREE.ShapeGeometry(shape), "#EDE4D3", 0, 0.03, -0.31, false);
+  const flap = mesh(g, new THREE.ShapeGeometry(shape), "#EDE4D3", 0, 0.035, -0.31, false);
   flap.rotation.x = -Math.PI / 2;
-  flap.material = new THREE.MeshStandardMaterial({ color: "#EDE4D3", side: THREE.DoubleSide, flatShading: true });
-  if (seal) cyl(g, 0.09, 0.09, 0.04, C.red, 0, 0.02, 0.04, 12);
+  flap.material = new THREE.MeshStandardMaterial({ color: "#EDE4D3", side: THREE.DoubleSide });
+  if (seal) {
+    const h = mesh(g, heartGeo(), C.red, 0, 0.045, 0.05, false);
+    h.scale.setScalar(0.24);
+    h.rotation.x = -Math.PI / 2;
+  }
   return g;
 }
 
@@ -851,7 +1109,7 @@ function buildLetters() {
   heroLetter.scale.setScalar(0.8);
   const N = 760;
   const geo = new THREE.BoxGeometry(0.72, 0.05, 0.5);
-  letters = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: "#FFFFFF", flatShading: true, roughness: 0.8 }), N);
+  letters = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: "#FFFFFF", roughness: 0.8 }), N);
   letters.castShadow = false;
   letters.frustumCulled = false;
   scene.add(letters);
@@ -983,7 +1241,7 @@ function buildHQ() {
   const fun = grp(rf, -10.5, 2.6, 1.0);
   cyl(fun, 0.6, 0.6, 1.2, C.steel, 0, -1.6, 0, 12);
   const cone = cyl(fun, 2.2, 0.6, 1.8, C.red, 0, -0.4, 0, 16);
-  cone.material = new THREE.MeshStandardMaterial({ color: C.red, side: THREE.DoubleSide, flatShading: true, roughness: 0.85 });
+  cone.material = new THREE.MeshStandardMaterial({ color: C.red, side: THREE.DoubleSide, roughness: 0.85 });
   cone.geometry = new THREE.CylinderGeometry(2.2, 0.6, 1.8, 16, 1, true);
   mesh(fun, G("tor", 2.2, 0.12, 6, 24), C.gold, 0, 1.4, 0).rotation.x = Math.PI / 2;
   for (const [x, z] of [
@@ -1255,7 +1513,7 @@ function buildRoom() {
   // the tree, in the far corner
   const tree = grp(st, -2.75, 0, -2.75);
   room.tree = tree;
-  cyl(tree, 1.1, 1.1, 0.06, C.red, 0, 0, 0, 16);
+  cyl(tree, 1.1, 1.1, 0.06, C.red, 0, 0, 0, 40);
   cyl(tree, 0.14, 0.18, 0.5, C.trunk, 0, 0, 0, 6);
   const tiers = [
     [1.2, 1.3, 0.4],
@@ -1265,7 +1523,7 @@ function buildRoom() {
   ];
   const R = rng(42);
   for (const [r, h, y0] of tiers) {
-    cyl(tree, 0, r, h, C.pine2, 0, y0, 0, 9);
+    cyl(tree, 0, r, h, C.pine2, 0, y0, 0, 28);
     for (let k = 0; k < 7; k++) {
       const a = R() * Math.PI * 2;
       const yy = y0 + 0.1 + R() * 0.25;
@@ -1373,6 +1631,7 @@ function flightU(t) {
   return clamp(monoEval(t, flight.keys, flight.slopes), 0, 1);
 }
 
+const RC_PUSH = [ROOM.x - 1.0, ROOM.y + 0.75, ROOM.z - 1.45];
 function cameraAt(t) {
   let tg;
   let h;
@@ -1415,7 +1674,11 @@ function cameraAt(t) {
     const k = E.outExpo(seg(t, 35.3, 36.5));
     tg = mix([mouth.x, mouth.y, mouth.z], rc, k);
     h = lerp(0.24, 4.9, k);
-    h = lerp(h, 4.45, E.io2(seg(t, 36.5, 39.8)));
+    h = lerp(h, 4.45, E.io2(seg(t, 36.5, 38.0)));
+    // push in on Léa and her gift as she jumps
+    const pk = E.io2(seg(t, 38.0, 38.9));
+    tg = mix(tg, RC_PUSH, pk);
+    h = lerp(h, 3.0, pk);
     az = 45 - 3 * E.io2(seg(t, 36.5, 39.8));
   } else {
     const gp = ROOM.clone().add(V(-1.55, 0, -1.25));
@@ -1424,9 +1687,8 @@ function cameraAt(t) {
     const r = RIGHT((45 * Math.PI) / 180);
     const off = (0.333 * hEnd * ASPECT) * 1.0;
     const endTg = [gp.x + r.x * off, gp.y + 0.36, gp.z + r.z * off];
-    const rc = [ROOM.x - 0.9, ROOM.y + 1.25, ROOM.z - 0.9];
-    tg = mix(rc, endTg, k);
-    h = lerp(4.45, hEnd, k);
+    tg = mix(RC_PUSH, endTg, k);
+    h = lerp(3.0, hEnd, k);
     az = lerp(42, 45, k);
   }
   const azr = (az * Math.PI) / 180;
@@ -1448,6 +1710,8 @@ function cameraAt(t) {
   key.target.position.set(tg[0], tg[1], tg[2]);
   const da = azr - Math.PI / 4;
   key.position.set(tg[0] - 30 * Math.cos(da) + 45 * Math.sin(da), tg[1] + 70, tg[2] + 30 * Math.sin(da) + 45 * Math.cos(da));
+  rim.target.position.set(tg[0], tg[1], tg[2]);
+  rim.position.set(tg[0] - Math.sin(azr) * 40, tg[1] + 12, tg[2] - Math.cos(azr) * 40);
   const sc = key.shadow.camera;
   sc.left = -ext;
   sc.right = ext;
@@ -1491,6 +1755,8 @@ function lightsAt(t) {
   room.paneMat.color.set("#1E3360").lerp(new THREE.Color("#FFD39A"), E.io2(seg(t, 36.3, 37.4)));
   room.moonInPane.visible = t < 36.9;
   room.shadeMat.color.set("#FFD69A");
+  rim.intensity = t < 35.3 ? 0.9 : 0.35;
+  rim.color.set(t < 35.3 ? "#9DB8FF" : "#FFE2C4");
 }
 
 function updateHook(t) {
@@ -1761,7 +2027,7 @@ function teamPose(t) {
     d.head.rotation.z = flying ? 0.15 : Math.sin(t * 1.6 + ph) * 0.12;
   });
   // Santa: looks back at the sack when the gift lands, waves at launch
-  tr.santa.head.rotation.y = t > 25.7 && t < 26.8 ? 1.2 * E.io2(seg(t, 25.7, 25.95)) : 0;
+  tr.santa.head.rotation.y = -0.55 + (t > 25.7 && t < 26.8 ? 1.5 * E.io2(seg(t, 25.7, 25.95)) : 0);
   const wv = t > 27.2 && t < 28.6 ? 1 : 0;
   tr.santa.arms[1].rotation.z = wv * (1.7 + Math.sin((t - 27.2) * 9) * 0.3);
 }
@@ -1853,7 +2119,7 @@ function updateRoom(t) {
   L.g.position.copy(doorP).lerp(spot, E.io2(enter));
   L.g.position.sub(ROOM);
   const look = Math.atan2(rest.x - (L.g.position.x + ROOM.x), rest.z - (L.g.position.z + ROOM.z));
-  L.g.rotation.y = enter < 1 ? Math.atan2(spot.x - doorP.x, spot.z - doorP.z) : look;
+  L.g.rotation.y = enter < 1 ? Math.atan2(spot.x - doorP.x, spot.z - doorP.z) : lerp(look, Math.PI / 4 - 0.3, E.io2(seg(t, 38.2, 38.5)));
   const walk = enter > 0 && enter < 1 ? Math.abs(Math.sin(t * 14)) * 0.08 : 0;
   let jumpY = 0;
   let squash = 0;
@@ -1922,7 +2188,97 @@ function draw(t) {
   // the archipelago is not drawn once we are inside the room
   for (const v of villages) v.g.visible = t < 35.3;
   hq.g.visible = t < 35.3;
+  // depth haze over the night landscape, off indoors
+  const fogOn = t < 14.2 ? 1 : t < 15.0 ? 1 - E.io2(seg(t, 14.2, 15.0)) : t < 28.6 ? 0 : t < 35.3 ? E.io2(seg(t, 28.6, 29.6)) : 0;
+  scene.fog.near = fogOn > 0.001 ? 300 + c.h * 0.4 : 1e5;
+  scene.fog.far = fogOn > 0.001 ? 300 + (c.h * 4.4) / fogOn : 2e5;
+  // fairy-light halos keep a constant size in the world
+  const px = 540 / c.h;
+  bulbs.visible = bulbHalo.visible = lampHalo.visible = t < 35.3;
+  bulbHalo.material.size = Math.min(220, 0.36 * px);
+  lampHalo.material.size = Math.min(300, 1.2 * px);
   renderer.render(scene, camera);
+  drawSnow(t);
+}
+
+// ---------------------------------------------------------------- fairy lights
+const BULB_COLORS = ["#FF5A6E", "#FFD15C", "#5FE08F", "#5CC2FF", "#FF8BD8"];
+let bulbs;
+let bulbHalo;
+let lampHalo;
+function haloPoints(list, colorOf, opacity) {
+  const pos = new Float32Array(list.length * 3);
+  const col = new Float32Array(list.length * 3);
+  const c = new THREE.Color();
+  list.forEach((b, i) => {
+    pos.set([b.x, b.y, b.z], i * 3);
+    c.set(colorOf(b));
+    col.set([c.r, c.g, c.b], i * 3);
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const m = new THREE.PointsMaterial({ map: TEX.halo, vertexColors: true, size: 10, sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity });
+  const pts = new THREE.Points(geo, m);
+  pts.frustumCulled = false;
+  scene.add(pts);
+  return pts;
+}
+function buildLights() {
+  bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.065, 12, 9), new THREE.MeshBasicMaterial({ color: "#FFFFFF" }), bulbList.length);
+  const c = new THREE.Color();
+  bulbList.forEach((b, i) => {
+    dummy.position.set(b.x, b.y, b.z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.setScalar(1);
+    dummy.updateMatrix();
+    bulbs.setMatrixAt(i, dummy.matrix);
+    bulbs.setColorAt(i, c.set(BULB_COLORS[b.c]));
+  });
+  bulbs.castShadow = false;
+  bulbs.frustumCulled = false;
+  scene.add(bulbs);
+  bulbHalo = haloPoints(bulbList, (b) => BULB_COLORS[b.c], 0.75);
+  lampHalo = haloPoints(lampList, () => "#FFC977", 0.55);
+}
+
+// ---------------------------------------------------------------- falling snow (2D layer over the world)
+const snowCanvas = document.getElementById("snowfx");
+const sctx = snowCanvas ? snowCanvas.getContext("2d") : null;
+let FLAKES = null;
+let flakeImg = null;
+function drawSnow(t) {
+  if (!sctx) return;
+  if (!FLAKES) {
+    const R = rng(4242);
+    FLAKES = [];
+    for (let i = 0; i < 230; i++) {
+      const d = 0.3 + 0.7 * R();
+      FLAKES.push({ x: R() * (W + 80), y: R() * (H + 80), d, r: 2 + d * d * 7, v: 35 + d * 95, amp: 8 + R() * 26, f: 0.35 + R() * 0.8, ph: R() * 6.283 });
+    }
+    flakeImg = document.createElement("canvas");
+    flakeImg.width = 64;
+    flakeImg.height = 64;
+    const g = flakeImg.getContext("2d");
+    const rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    rg.addColorStop(0, "rgba(255,255,255,1)");
+    rg.addColorStop(0.45, "rgba(255,255,255,0.85)");
+    rg.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 64, 64);
+  }
+  sctx.clearRect(0, 0, W, H);
+  const a = t < 14.0 ? 1 : t < 14.6 ? 1 - seg(t, 14.0, 14.6) : t < 28.8 ? 0 : t < 34.9 ? seg(t, 28.8, 29.6) : t < 35.3 ? 1 - seg(t, 34.9, 35.3) : 0;
+  if (a <= 0) return;
+  const WW = W + 80;
+  const HH = H + 80;
+  for (const f of FLAKES) {
+    const y = ((f.y + t * f.v) % HH) - 40;
+    const x = ((((f.x + Math.sin(t * f.f + f.ph) * f.amp + t * 10 * f.d) % WW) + WW) % WW) - 40;
+    sctx.globalAlpha = a * (0.35 + 0.55 * f.d);
+    sctx.drawImage(flakeImg, x - f.r, y - f.r, f.r * 2, f.r * 2);
+  }
+  sctx.globalAlpha = 1;
 }
 
 function waitForGpu() {
@@ -1932,7 +2288,7 @@ function waitForGpu() {
 }
 
 async function setup() {
-  await Promise.all([document.fonts.load("800 64px Outfit"), document.fonts.load("600 64px Caveat")]);
+  await Promise.all([document.fonts.load("700 64px Fredoka"), document.fonts.load("600 64px Caveat")]);
   buildTextures();
   buildVillages();
   buildLetters();
@@ -1941,6 +2297,7 @@ async function setup() {
   buildFlight();
   buildRoom();
   buildSmoke();
+  buildLights();
   scene.traverse((o) => {
     if (o.isMesh && o.material && o.material.isMeshBasicMaterial) o.castShadow = false;
   });

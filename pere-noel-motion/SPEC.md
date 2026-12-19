@@ -7,14 +7,16 @@ TIME:    46.0 s x 30 = 1380 frames. Music 120 BPM, beat = 15 frames, bar lines o
 LOOK:
 - Sky (DOM, behind a transparent WebGL canvas): radial #2B4C7E → #17305A → #0E1F3D at night;
   dawn #F9E3C6 / #F4B98E for the morning; flood to Santa red #C8202A for the end card.
-- World: low-poly isometric dioramas on floating islands. Orthographic camera, elevation 35.26°, azimuth 45° ± 8°.
+- World: soft "clay toy" isometric dioramas on floating islands: rounded edges, smooth shading, chibi characters
+  with big glossy eyes and rosy cheeks. Orthographic camera, elevation 35.26°, azimuth 45° ± 8°.
   Snow #EEF4F8, island rock #4E6A8E / #3A5070, walls cream #F3E6CF, peach #F6C9A8, pale blue #CFE3EA, butter #F2DC9B,
   roof edge #8C3B2F, pine #1F5B45, lit windows #FFC85A (unlit material), wood #8B5A3C.
 - Accent: Santa red #D7262E only on Santa, the sleigh, Léa's letter seal, the bike/gift, and the end card.
   Gold #F4B63F for ribbon, route dots, done steps.
 - Light: cool moon key #DCE6FF from front-left (top face brightest, left face mid, right face darkest),
-  hemisphere fill, one soft shadow map following the camera. No bloom, no glow, no lens flare.
-- Type: Outfit 800 for titles (96–120 px, tracking -2%), Outfit 500 for small lines (32–44 px),
+  hemisphere fill, one soft shadow map following the camera, a cool back light. Light only comes from things in the
+  scene (windows, fairy lights, street lamps, the moon); falling snow and a faint depth haze at night. No lens flare.
+- Type: Fredoka 700 for titles (96–128 px), Fredoka 500–600 for small lines (28–44 px),
   Caveat 600 only on Léa's handwritten letter. Ink #FFF6E8 on night, #1C2433 on the tracking card.
 
 OBJECTS: Léa's house (wreath on the door, lit windows, chimney), green mailbox with a red flag, envelopes with a red wax
@@ -44,7 +46,7 @@ SHOTS:
 - 40.0–46.0 End card. Room folds away, sky floods red, the gift turns into the mark, wordmark « Père Noël & Cie »
   wipes in, tagline « Une nuit. Tous les toits. », CTA « Lettres acceptées jusqu'au 24 décembre, minuit. ». VO v11 @41.0.
 
-BANNED: dark void with small floating things (the islands fill the frame), glow/bloom/particles as decoration,
+BANNED: dark void with small floating things (the islands fill the frame), bloom or particles that do not belong to the scene,
   purple-blue mesh gradients, glass cards, pill chips, everything centred, fade-and-slide-up on every element,
   titles drifting after landing, logo docked in a corner, three cards in a row, a fake URL.
 
