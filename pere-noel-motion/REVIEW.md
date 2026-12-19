@@ -51,12 +51,13 @@ Deux autres pistes sont décrites dans `STORYLINES.md` sans avoir été réalis�
 **Mesuré par outil**
 - `hyperframes lint` : 0 erreur.
 - `hyperframes check` : OK. Il contrôle les erreurs d'exécution, la mise en page, les contrastes WCAG des textes, le temps de lecture des titres et l'audio.
-- Rendu final : 46,0 s, 1 380 images, H.264 1920 × 1080 à 30 i/s, AAC stéréo, 54,0 Mo, rendu en 15 min 49 s.
+- Rendu final : 46,0 s, 1 380 images, H.264 1920 × 1080 à 30 i/s, AAC stéréo, 54,1 Mo, rendu en 15 min 36 s.
 - Mesure de l'audio du MP4 final (`hyperframes audio`) :
-  - −15,9 LUFS intégré ;
-  - −11,1 LUFS court terme au maximum ;
+  - −15,3 LUFS intégré ;
+  - −10,7 LUFS court terme au maximum ;
   - true peak à −1,0 dBFS, aucun écrêtage ;
-  - la plus forte montée tombe à 29,07 s et le pic à 29,28 s, soit le décollage du traîneau, comme prévu.
+  - le pic tombe à 29,28 s, soit le décollage du traîneau, comme prévu ;
+  - la voix passe 6 à 15 dB au-dessus de la musique selon les répliques.
 
 **Inspecté à l'œil**
 - Planches d'images clés à chaque itération (8 tours), aux temps de la liste QA de `SPEC.md`, avec des gros plans sur chaque personnage.
@@ -72,16 +73,52 @@ Corrections faites au fil des tours :
 - fumée qui cachait la lettre ;
 - sous-titre du QG qui chevauchait l'entonnoir, puis supprimé car affiché trop peu de temps pour être lu.
 
+- Transcription du MP4 final par Whisper, musique et bruitages compris : les 11 répliques sont reconnues.
+  Ce test, refait à chaque rendu, a mis en évidence deux mots fragiles :
+  - « une seule nuit », qui tombait sur un whoosh : les répliques 2 et 3 ont été avancées (4,75 s et 7,3 s),
+    le whoosh a été baissé et la prise la mieux articulée a été retenue ;
+  - « triée », sous le bip du scanner : le bip a été baissé et la prise la plus nette a été retenue.
+
 **Non écouté par un humain**
-- Le mixage est mesuré mais n'a été écouté par personne.
+- Le mixage est mesuré, la voix est vérifiée par transcription, mais rien n'a été écouté par une personne.
 - La musique (voir ci-dessous) est la partie la plus fragile.
 
 ## Son
 
-- **Voix off** : 11 répliques en français, générées en local avec Kokoro (voix `ff_siwis`) via `hyperframes tts`.
-  Flora n'est pas disponible dans cet environnement. Pour une diffusion, il est recommandé de réenregistrer
-  avec un vrai comédien ou un TTS premium : les fichiers `assets/voice/v01–v11.wav` se remplacent un par un,
-  aux mêmes durées.
+- **Voix off** : 11 répliques en français, refaites avec **Chatterbox Multilingual** (Resemble AI, licence MIT),
+  un modèle de synthèse vocale expressif, exécuté en local. Il remplace Kokoro, dont l'unique voix française
+  était plate : la nouvelle voix est plus chaude et deux fois plus mélodieuse (variation de hauteur de
+  5,8 demi-tons en moyenne par réplique, contre 2,9, mesurée avec Praat). Flora n'est pas disponible dans
+  cet environnement.
+  - **Plusieurs prises par réplique** (`assets/voice/make_voice.py`) : 4 à 8 prises par phrase, chacune avec
+    sa graine et sa direction (plus ou moins expressive, plus ou moins posée).
+  - **Choix de la prise** : chaque prise est retranscrite par Whisper et notée. Elle doit :
+    - dire la phrase exacte (comparaison au son, pour ne pas pénaliser « emballé » entendu « emballez ») ;
+    - tenir dans son créneau du montage, sans débit pressé (au-delà de 6 syllabes par seconde) ;
+    - être nette, sans mot important mâchonné (confiance de Whisper sur chaque mot porteur de sens) ;
+    - ne pas commencer ni finir au milieu d'un son.
+
+    Le détail des prises et des scores est dans `assets/voice/takes_report.json`. Les 11 prises retenues
+    sont retranscrites mot pour mot, à 4 à 5,8 syllabes par seconde.
+  - **Une réplique reformulée** : « Et chargé à bord, à la seconde près » devient « Et chargé à bord, pile à
+    l'heure ». Le modèle ne disait proprement « près » que dans 2 prises sur 12, et toujours de façon floue.
+    Le sens est le même.
+  - **Même voix partout** : vérifié par empreinte vocale. Chaque réplique a une similarité de 0,87 à 0,94
+    avec la voix moyenne, contre 0,58 pour l'ancienne voix : c'est bien un seul et même narrateur.
+  - **Découpe** : le modèle invente parfois des syllabes après la phrase. La prise est coupée au premier vrai
+    silence qui suit le dernier mot attendu, sans rogner la fin du mot.
+  - **Mastering** (`assets/voice/master_voice.py`, ffmpeg) :
+    - passe-haut, un peu de chaleur, moins de « carton », présence et brillance ;
+    - dé-esseur et compression douce ;
+    - toutes les répliques au même volume (−17 LUFS), limiteur à −1,5 dBTP, 48 kHz.
+  - **Musique** : elle baisse de 8 dB sous la voix (6 dB avant), et suit automatiquement les répliques
+    de `index.html`.
+  - **Filigrane** : Chatterbox ajoute un filigrane audio inaudible (Perth) qui signale une voix de synthèse.
+  - **Refaire la voix** : environnement Python 3.11 avec `chatterbox-tts` et `faster-whisper`, modèles
+    téléchargés depuis huggingface.co (3,5 Go), puis `make_voice.py`, `master_voice.py` et `make_bed.py`.
+    Comptez environ 50 s par prise sur CPU.
+  - **Diffusion** : un comédien reste recommandé. Les fichiers `assets/voice/v01–v11.wav` se remplacent
+    un par un ; relancer ensuite `make_bed.py` pour recaler la musique.
 - **Musique** : `assets/music/bed.wav` est **synthétisée par code** (`assets/music/make_bed.py`, numpy).
   Elle comprend :
   - célesta et glockenspiel ;
@@ -118,4 +155,5 @@ Corrections faites au fil des tours :
 - Three.js r187 (MIT, `assets/vendor/three.LICENSE.txt`), GSAP 3.15 (licence standard GreenSock, gratuite).
 - Polices Fredoka et Caveat (SIL Open Font License), via Google Fonts.
 - *Jingle Bells*, James Lord Pierpont, 1857 (domaine public). Arrangement et synthèse originaux.
-- Voix : Kokoro-82M (Apache-2.0), voix `ff_siwis`.
+- Voix : Chatterbox Multilingual de Resemble AI (MIT), voix par défaut du modèle.
+- Contrôle des prises : faster-whisper (MIT) avec le modèle Whisper « small » d'OpenAI (MIT).

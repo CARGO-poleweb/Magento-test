@@ -1,0 +1,1060 @@
+{
+ "v01": {
+  "text": "Le vingt-quatre décembre, Léa poste sa lettre.",
+  "chosen": 0,
+  "takes": [
+   {
+    "take": 0,
+    "file": "v01_0.wav",
+    "sound_error": 0.0,
+    "dur": 2.46,
+    "syllables_per_s": 4.1,
+    "logprob": -0.21,
+    "weakest_word": [
+     "poste",
+     0.95
+    ],
+    "head_db": -48.0,
+    "tail_db": -73.1,
+    "heard": "Le 24 décembre, Léa poste sa lettre.",
+    "score": 0.263
+   },
+   {
+    "take": 1,
+    "file": "v01_1.wav",
+    "sound_error": 0.0,
+    "dur": 2.47,
+    "syllables_per_s": 4.0,
+    "logprob": -0.195,
+    "weakest_word": [
+     "poste",
+     0.93
+    ],
+    "head_db": -48.9,
+    "tail_db": -39.9,
+    "heard": "Le 24 décembre, Léa poste sa lettre.",
+    "score": 0.269
+   },
+   {
+    "take": 2,
+    "file": "v01_2.wav",
+    "sound_error": 0.057,
+    "dur": 2.6,
+    "syllables_per_s": 3.8,
+    "logprob": -0.269,
+    "weakest_word": [
+     "pose",
+     0.67
+    ],
+    "head_db": -38.8,
+    "tail_db": -63.0,
+    "heard": "Le 24 décembre, Léa pose de sa lettre.",
+    "score": 1.287
+   },
+   {
+    "take": 3,
+    "file": "v01_3.wav",
+    "sound_error": 0.0,
+    "dur": 2.76,
+    "syllables_per_s": 3.6,
+    "logprob": -0.273,
+    "weakest_word": [
+     "poste",
+     0.84
+    ],
+    "head_db": -58.5,
+    "tail_db": -68.0,
+    "heard": "Le 24 décembre, Léa poste sa lettre.",
+    "score": 0.431
+   }
+  ]
+ },
+ "v02": {
+  "text": "Ce soir-là, des millions d'enfants font pareil.",
+  "chosen": 1,
+  "takes": [
+   {
+    "take": 0,
+    "file": "v02_0.wav",
+    "sound_error": 0.03,
+    "dur": 2.02,
+    "syllables_per_s": 5.4,
+    "logprob": -0.251,
+    "weakest_word": [
+     "soit",
+     0.66
+    ],
+    "head_db": -46.3,
+    "tail_db": -24.0,
+    "heard": "Ce soit là, des millions d'enfants font pareil.",
+    "score": 1.556
+   },
+   {
+    "take": 1,
+    "file": "v02_1.wav",
+    "sound_error": 0.0,
+    "dur": 2.18,
+    "syllables_per_s": 5.0,
+    "logprob": -0.22,
+    "weakest_word": [
+     "font",
+     0.95
+    ],
+    "head_db": -68.0,
+    "tail_db": -37.4,
+    "heard": "Ce soir-là, des millions d'enfants font pareil.",
+    "score": 0.269
+   },
+   {
+    "take": 2,
+    "file": "v02_2.wav",
+    "sound_error": 0.0,
+    "dur": 2.08,
+    "syllables_per_s": 5.3,
+    "logprob": -0.27,
+    "weakest_word": [
+     "pareil.",
+     0.79
+    ],
+    "head_db": -60.0,
+    "tail_db": -8.6,
+    "heard": "Ce soir-là, des millions d'enfants font pareil.",
+    "score": 2.623
+   },
+   {
+    "take": 3,
+    "file": "v02_3.wav",
+    "sound_error": 0.0,
+    "dur": 2.1,
+    "syllables_per_s": 5.2,
+    "logprob": -0.233,
+    "weakest_word": [
+     "soir",
+     0.84
+    ],
+    "head_db": -68.4,
+    "tail_db": -20.1,
+    "heard": "Ce soir-là, des millions d'enfants font pareil.",
+    "score": 1.378
+   }
+  ]
+ },
+ "v03": {
+  "text": "Et pour tout livrer, il n'y a qu'une seule nuit.",
+  "chosen": 0,
+  "takes": [
+   {
+    "take": 0,
+    "file": "v03_0.wav",
+    "sound_error": 0.0,
+    "dur": 2.26,
+    "syllables_per_s": 4.9,
+    "logprob": -0.198,
+    "weakest_word": [
+     "seule",
+     0.91
+    ],
+    "head_db": -46.3,
+    "tail_db": -39.5,
+    "heard": "Et pour tout livrer, il n'y a qu'une seule nuit.",
+    "score": 0.283
+   },
+   {
+    "take": 1,
+    "file": "v03_1.wav",
+    "sound_error": 0.2,
+    "dur": 2.06,
+    "syllables_per_s": 5.3,
+    "logprob": -0.318,
+    "weakest_word": [
+     "tous",
+     0.82
+    ],
+    "head_db": -40.7,
+    "tail_db": -41.0,
+    "heard": "Et pour tous les vés, il n'y a qu'une ce nuit.",
+    "score": 2.901
+   },
+   {
+    "take": 2,
+    "file": "v03_2.wav",
+    "sound_error": 0.033,
+    "dur": 2.02,
+    "syllables_per_s": 5.4,
+    "logprob": -0.384,
+    "weakest_word": [
+     "seule",
+     0.17
+    ],
+    "head_db": -77.5,
+    "tail_db": -56.1,
+    "heard": "Et pour tout livrer, il n'y a que une seule nuit.",
+    "score": 1.611
+   },
+   {
+    "take": 3,
+    "file": "v03_3.wav",
+    "sound_error": 0.0,
+    "dur": 2.03,
+    "syllables_per_s": 5.4,
+    "logprob": -0.188,
+    "weakest_word": [
+     "livrer,",
+     0.8
+    ],
+    "head_db": -74.0,
+    "tail_db": -41.0,
+    "heard": "Et pour tout livrer, il n'y a qu'une seule nuit.",
+    "score": 0.388
+   }
+  ]
+ },
+ "v04": {
+  "text": "Heureusement, le Père Noël, c'est une entreprise.",
+  "chosen": 0,
+  "takes": [
+   {
+    "take": 0,
+    "file": "v04_0.wav",
+    "sound_error": 0.0,
+    "dur": 2.05,
+    "syllables_per_s": 6.3,
+    "logprob": -0.166,
+    "weakest_word": [
+     "père",
+     0.81
+    ],
+    "head_db": -72.3,
+    "tail_db": -41.5,
+    "heard": "Heureusement, le père Noël, c'est une entreprise.",
+    "score": 0.685
+   },
+   {
+    "take": 1,
+    "file": "v04_1.wav",
+    "sound_error": 0.111,
+    "dur": 2.56,
+    "syllables_per_s": 5.1,
+    "logprob": -0.284,
+    "weakest_word": [
+     "Baird",
+     0.69
+    ],
+    "head_db": -45.6,
+    "tail_db": -18.5,
+    "heard": "Heureusement, le Baird Noël, c'est une entreprise.",
+    "score": 3.079
+   },
+   {
+    "take": 2,
+    "file": "v04_2.wav",
+    "sound_error": 0.111,
+    "dur": 2.58,
+    "syllables_per_s": 5.0,
+    "logprob": -0.319,
+    "weakest_word": [
+     "Bair",
+     0.54
+    ],
+    "head_db": -63.3,
+    "tail_db": -18.5,
+    "heard": "Heureusement, le Bair Noël, c'est une entreprise.",
+    "score": 3.253
+   },
+   {
+    "take": 3,
+    "file": "v04_3.wav",
+    "sound_error": 0.0,
+    "dur": 2.32,
+    "syllables_per_s": 5.6,
+    "logprob": -0.294,
+    "weakest_word": [
+     "Père",
+     0.59
+    ],
+    "head_db": -67.3,
+    "tail_db": -60.4,
+    "heard": "Heureusement, le Père Noël, c'est une entreprise.",
+    "score": 0.704
+   }
+  ]
+ },
+ "v05": {
+  "text": "Chaque lettre est lue, et triée.",
+  "chosen": 7,
+  "takes": [
+   {
+    "take": 0,
+    "file": "v05_0.wav",
+    "sound_error": 0.0,
+    "dur": 1.52,
+    "syllables_per_s": 4.6,
+    "logprob": -0.464,
+    "weakest_word": [
+     "triée.",
+     0.66
+    ],
+    "head_db": -35.4,
+    "tail_db": -52.2,
+    "heard": "Chaque lettre élu est triée.",
+    "score": 0.803
+   },
+   {
+    "take": 1,
+    "file": "v05_1.wav",
+    "sound_error": 0.059,
+    "dur": 1.84,
+    "syllables_per_s": 3.8,
+    "logprob": -0.467,
+    "weakest_word": [
+     "elle",
+     0.27
+    ],
+    "head_db": -59.7,
+    "tail_db": -44.0,
+    "heard": "Chaque lettre elle-e est triée.",
+    "score": 1.907
+   },
+   {
+    "take": 2,
+    "file": "v05_2.wav",
+    "sound_error": 0.294,
+    "dur": 2.76,
+    "syllables_per_s": 2.5,
+    "logprob": -0.673,
+    "weakest_word": [
+     "liée.",
+     0.34
+    ],
+    "head_db": -47.2,
+    "tail_db": -6.3,
+    "heard": "Chaque lettre lui est liée. Et liée.",
+    "score": 9.51
+   },
+   {
+    "take": 3,
+    "file": "v05_3.wav",
+    "sound_error": 0.0,
+    "dur": 1.9,
+    "syllables_per_s": 3.7,
+    "logprob": -0.532,
+    "weakest_word": [
+     "trié.",
+     0.74
+    ],
+    "head_db": -35.2,
+    "tail_db": -34.6,
+    "heard": "Chaque lettre est lu et trié.",
+    "score": 0.794
+   },
+   {
+    "take": 4,
+    "file": "v05_4.wav",
+    "sound_error": 0.059,
+    "dur": 4.84,
+    "syllables_per_s": 1.4,
+    "logprob": -0.349,
+    "weakest_word": [
+     "étrier.",
+     0.87
+    ],
+    "head_db": -58.9,
+    "tail_db": -27.9,
+    "heard": "Chaque lettre est dû étrier.",
+    "score": 9.914
+   },
+   {
+    "take": 5,
+    "file": "v05_5.wav",
+    "sound_error": 0.0,
+    "dur": 1.66,
+    "syllables_per_s": 4.2,
+    "logprob": -0.49,
+    "weakest_word": [
+     "lettre",
+     0.8
+    ],
+    "head_db": -35.1,
+    "tail_db": -31.0,
+    "heard": "Chaque lettre est lue et triée.",
+    "score": 0.695
+   },
+   {
+    "take": 6,
+    "file": "v05_6.wav",
+    "sound_error": 0.0,
+    "dur": 1.74,
+    "syllables_per_s": 4.0,
+    "logprob": -0.455,
+    "weakest_word": [
+     "triée.",
+     0.86
+    ],
+    "head_db": -34.0,
+    "tail_db": -54.6,
+    "heard": "Chaque lettre est lu et triée.",
+    "score": 0.6
+   },
+   {
+    "take": 7,
+    "file": "v05_7.wav",
+    "sound_error": 0.0,
+    "dur": 1.47,
+    "syllables_per_s": 4.8,
+    "logprob": -0.384,
+    "weakest_word": [
+     "triée.",
+     0.85
+    ],
+    "head_db": -72.3,
+    "tail_db": -41.0,
+    "heard": "Chaque lettre est lue et triée.",
+    "score": 0.537
+   }
+  ]
+ },
+ "v06": {
+  "text": "Chaque cadeau, fabriqué sur mesure.",
+  "chosen": 0,
+  "takes": [
+   {
+    "take": 0,
+    "file": "v06_0.wav",
+    "sound_error": 0.0,
+    "dur": 1.76,
+    "syllables_per_s": 5.1,
+    "logprob": -0.313,
+    "weakest_word": [
+     "fabriquée",
+     0.74
+    ],
+    "head_db": -37.3,
+    "tail_db": -48.8,
+    "heard": "Chaque cadeau fabriquée sur mesure.",
+    "score": 0.574
+   },
+   {
+    "take": 1,
+    "file": "v06_1.wav",
+    "sound_error": 0.074,
+    "dur": 1.58,
+    "syllables_per_s": 5.7,
+    "logprob": -0.645,
+    "weakest_word": [
+     "mesure.",
+     0.18
+    ],
+    "head_db": -35.4,
+    "tail_db": -10.7,
+    "heard": "Chacque à cadeaux, fabriquées sur mesure.",
+    "score": 4.286
+   },
+   {
+    "take": 2,
+    "file": "v06_2.wav",
+    "sound_error": 1.0,
+    "dur": 5.32,
+    "syllables_per_s": 1.7,
+    "logprob": -0.748,
+    "weakest_word": [
+     "even",
+     0.09
+    ],
+    "head_db": -47.2,
+    "tail_db": -32.0,
+    "heard": "Chaque cadeau, fabriquée sur Mazur. Ok, even phrase rounds. Chaque cadeau.",
+    "score": 21.813
+   },
+   {
+    "take": 3,
+    "file": "v06_3.wav",
+    "sound_error": 3.074,
+    "dur": 11.08,
+    "syllables_per_s": 0.8,
+    "logprob": -0.935,
+    "weakest_word": [
+     "Calvin,",
+     0.17
+    ],
+    "head_db": -72.7,
+    "tail_db": -42.0,
+    "heard": "Chacadou Fabriques Hermesure. 2 stacks est de High Deen, 1 off Renance, 1 off Calvin, 1 off Ausset, 1 out of Ausset, 1 out of Ausset, 1 out of 18 Deen, 1 out of 18.",
+    "score": 64.093
+   }
+  ]
+ },
+ "v07": {
+  "text": "Emballé avec soin.",
+  "chosen": 1,
+  "takes": [
+   {
+    "take": 0,
+    "file": "v07_0.wav",
+    "sound_error": 0.714,
+    "dur": 4.0,
+    "syllables_per_s": 1.5,
+    "logprob": -0.886,
+    "weakest_word": [
+     "addicts",
+     0.65
+    ],
+    "head_db": -38.5,
+    "tail_db": -13.7,
+    "heard": "on by the addicts one.",
+    "score": 18.043
+   },
+   {
+    "take": 1,
+    "file": "v07_1.wav",
+    "sound_error": 0.0,
+    "dur": 1.24,
+    "syllables_per_s": 4.8,
+    "logprob": -0.608,
+    "weakest_word": [
+     "soin.",
+     0.89
+    ],
+    "head_db": -72.0,
+    "tail_db": -45.6,
+    "heard": "emballez avec soin.",
+    "score": 0.717
+   },
+   {
+    "take": 2,
+    "file": "v07_2.wav",
+    "sound_error": 0.0,
+    "dur": 1.84,
+    "syllables_per_s": 3.3,
+    "logprob": -0.63,
+    "weakest_word": [
+     "soin.",
+     0.82
+    ],
+    "head_db": -67.0,
+    "tail_db": -44.5,
+    "heard": "emballez avec soin.",
+    "score": 0.934
+   },
+   {
+    "take": 3,
+    "file": "v07_3.wav",
+    "sound_error": 0.286,
+    "dur": 1.14,
+    "syllables_per_s": 5.3,
+    "logprob": -0.672,
+    "weakest_word": [
+     "Swain.",
+     0.51
+    ],
+    "head_db": -67.3,
+    "tail_db": -69.3,
+    "heard": "en Bali avec Swain.",
+    "score": 4.588
+   },
+   {
+    "take": 4,
+    "file": "v07_4.wav",
+    "sound_error": 0.143,
+    "dur": 2.32,
+    "syllables_per_s": 2.6,
+    "logprob": -0.76,
+    "weakest_word": [
+     "Swan.",
+     0.6
+    ],
+    "head_db": -73.3,
+    "tail_db": -107.7,
+    "heard": "emballé avec Swan.",
+    "score": 4.438
+   },
+   {
+    "take": 5,
+    "file": "v07_5.wav",
+    "sound_error": 0.286,
+    "dur": 3.08,
+    "syllables_per_s": 1.9,
+    "logprob": -0.707,
+    "weakest_word": [
+     "ballye",
+     0.42
+    ],
+    "head_db": -66.3,
+    "tail_db": -107.6,
+    "heard": "en ballye avec Swan.",
+    "score": 8.559
+   },
+   {
+    "take": 6,
+    "file": "v07_6.wav",
+    "sound_error": 0.214,
+    "dur": 1.42,
+    "syllables_per_s": 4.2,
+    "logprob": -0.505,
+    "weakest_word": [
+     "balay",
+     0.69
+    ],
+    "head_db": -52.4,
+    "tail_db": -42.3,
+    "heard": "en balay avec soin.",
+    "score": 3.385
+   },
+   {
+    "take": 7,
+    "file": "v07_7.wav",
+    "sound_error": 0.0,
+    "dur": 0.99,
+    "syllables_per_s": 6.1,
+    "logprob": -0.52,
+    "weakest_word": [
+     "soin.",
+     0.92
+    ],
+    "head_db": -72.9,
+    "tail_db": -49.1,
+    "heard": "emballez avec soin.",
+    "score": 0.759
+   }
+  ]
+ },
+ "v08": {
+  "text": "Et chargé à bord, pile à l'heure.",
+  "chosen": 0,
+  "takes": [
+   {
+    "take": 0,
+    "file": "v08_0.wav",
+    "sound_error": 0.0,
+    "dur": 1.48,
+    "syllables_per_s": 5.4,
+    "logprob": -0.506,
+    "weakest_word": [
+     "bord,",
+     0.55
+    ],
+    "head_db": -47.9,
+    "tail_db": -41.2,
+    "heard": "et chargez à bord, pile à l'heure.",
+    "score": 0.954
+   },
+   {
+    "take": 1,
+    "file": "v08_1.wav",
+    "sound_error": 0.13,
+    "dur": 1.33,
+    "syllables_per_s": 6.0,
+    "logprob": -0.533,
+    "weakest_word": [
+     "pile",
+     0.28
+    ],
+    "head_db": -44.4,
+    "tail_db": -38.7,
+    "heard": "et chargez à voir pile à l'heure.",
+    "score": 2.943
+   },
+   {
+    "take": 2,
+    "file": "v08_2.wav",
+    "sound_error": 0.174,
+    "dur": 3.8,
+    "syllables_per_s": 2.1,
+    "logprob": -0.596,
+    "weakest_word": [
+     "bord,",
+     0.31
+    ],
+    "head_db": -79.1,
+    "tail_db": -35.2,
+    "heard": "et chargez à bord, pile à l'air.",
+    "score": 6.976
+   },
+   {
+    "take": 3,
+    "file": "v08_3.wav",
+    "sound_error": 0.13,
+    "dur": 1.65,
+    "syllables_per_s": 4.8,
+    "logprob": -0.719,
+    "weakest_word": [
+     "charger",
+     0.18
+    ],
+    "head_db": -64.3,
+    "tail_db": -38.6,
+    "heard": "A charger à boire, pile à l'heure.",
+    "score": 3.106
+   },
+   {
+    "take": 4,
+    "file": "v08_4.wav",
+    "sound_error": 0.087,
+    "dur": 1.64,
+    "syllables_per_s": 4.9,
+    "logprob": -0.511,
+    "weakest_word": [
+     "pile",
+     0.25
+    ],
+    "head_db": -46.5,
+    "tail_db": -39.0,
+    "heard": "et chargez à boire pile à l'heure.",
+    "score": 2.303
+   },
+   {
+    "take": 5,
+    "file": "v08_5.wav",
+    "sound_error": 0.391,
+    "dur": 3.44,
+    "syllables_per_s": 2.3,
+    "logprob": -0.982,
+    "weakest_word": [
+     "peignonneur.",
+     0.41
+    ],
+    "head_db": -69.1,
+    "tail_db": -42.0,
+    "heard": "un chargé à bord, peignonneur.",
+    "score": 8.79
+   }
+  ]
+ },
+ "v09": {
+  "text": "Puis, direction les toits ! Une cheminée après l'autre.",
+  "chosen": 3,
+  "takes": [
+   {
+    "take": 0,
+    "file": "v09_0.wav",
+    "sound_error": 0.132,
+    "dur": 2.84,
+    "syllables_per_s": 4.6,
+    "logprob": -0.374,
+    "weakest_word": [
+     "dénexions",
+     0.5
+    ],
+    "head_db": -51.7,
+    "tail_db": -12.3,
+    "heard": "Oui, dénexions les toits, une cheminée après l'autre.",
+    "score": 4.226
+   },
+   {
+    "take": 1,
+    "file": "v09_1.wav",
+    "sound_error": 0.0,
+    "dur": 2.62,
+    "syllables_per_s": 5.0,
+    "logprob": -0.336,
+    "weakest_word": [
+     "direction",
+     0.17
+    ],
+    "head_db": -54.0,
+    "tail_db": -30.8,
+    "heard": "puis direction les toits une cheminée après l'autre.",
+    "score": 1.168
+   },
+   {
+    "take": 2,
+    "file": "v09_2.wav",
+    "sound_error": 0.026,
+    "dur": 2.38,
+    "syllables_per_s": 5.5,
+    "logprob": -0.329,
+    "weakest_word": [
+     "direction",
+     0.57
+    ],
+    "head_db": -72.3,
+    "tail_db": -49.3,
+    "heard": "puis direction les toits, une cheminée après d'autre.",
+    "score": 1.079
+   },
+   {
+    "take": 3,
+    "file": "v09_3.wav",
+    "sound_error": 0.0,
+    "dur": 2.53,
+    "syllables_per_s": 5.1,
+    "logprob": -0.301,
+    "weakest_word": [
+     "direction",
+     0.93
+    ],
+    "head_db": -70.2,
+    "tail_db": -41.5,
+    "heard": "Puis, direction les toits, une cheminée après l'autre.",
+    "score": 0.375
+   }
+  ]
+ },
+ "v10": {
+  "text": "Au réveil, tout est là.",
+  "chosen": 5,
+  "takes": [
+   {
+    "take": 0,
+    "file": "v10_0.wav",
+    "sound_error": 1.214,
+    "dur": 2.24,
+    "syllables_per_s": 2.7,
+    "logprob": -0.708,
+    "weakest_word": [
+     "tout",
+     0.31
+    ],
+    "head_db": -45.0,
+    "tail_db": -18.5,
+    "heard": "au rayet, tout à l'heure, tout à l'heure.",
+    "score": 17.539
+   },
+   {
+    "take": 1,
+    "file": "v10_1.wav",
+    "sound_error": 0.143,
+    "dur": 1.46,
+    "syllables_per_s": 4.1,
+    "logprob": -0.612,
+    "weakest_word": [
+     "tout",
+     0.3
+    ],
+    "head_db": -77.0,
+    "tail_db": -39.9,
+    "heard": "Au revoir tout est là!",
+    "score": 3.023
+   },
+   {
+    "take": 10,
+    "file": "v10_10.wav",
+    "sound_error": 0.143,
+    "dur": 3.8,
+    "syllables_per_s": 1.6,
+    "logprob": -0.791,
+    "weakest_word": [
+     "reveil,",
+     0.62
+    ],
+    "head_db": -36.9,
+    "tail_db": -20.0,
+    "heard": "Au reveil, tutela !",
+    "score": 8.986
+   },
+   {
+    "take": 11,
+    "file": "v10_11.wav",
+    "sound_error": 0.571,
+    "dur": 4.24,
+    "syllables_per_s": 1.4,
+    "logprob": -0.676,
+    "weakest_word": [
+     "tout",
+     0.26
+    ],
+    "head_db": -37.5,
+    "tail_db": -37.0,
+    "heard": "Au revoir tout à l'heure !",
+    "score": 14.695
+   },
+   {
+    "take": 2,
+    "file": "v10_2.wav",
+    "sound_error": 0.357,
+    "dur": 3.68,
+    "syllables_per_s": 1.6,
+    "logprob": -0.869,
+    "weakest_word": [
+     "Rivet",
+     0.43
+    ],
+    "head_db": -59.5,
+    "tail_db": -108.0,
+    "heard": "au Rivet Tuttela.",
+    "score": 10.465
+   },
+   {
+    "take": 3,
+    "file": "v10_3.wav",
+    "sound_error": 1.214,
+    "dur": 2.04,
+    "syllables_per_s": 2.9,
+    "logprob": -0.513,
+    "weakest_word": [
+     "tout",
+     0.16
+    ],
+    "head_db": -70.4,
+    "tail_db": -54.1,
+    "heard": "Au revoir tout à l'heure, tout à l'heure !",
+    "score": 15.92
+   },
+   {
+    "take": 4,
+    "file": "v10_4.wav",
+    "sound_error": 0.214,
+    "dur": 1.32,
+    "syllables_per_s": 4.5,
+    "logprob": -0.727,
+    "weakest_word": [
+     "tout",
+     0.17
+    ],
+    "head_db": -62.1,
+    "tail_db": -47.2,
+    "heard": "Au revoir tout de là.",
+    "score": 4.132
+   },
+   {
+    "take": 5,
+    "file": "v10_5.wav",
+    "sound_error": 0.0,
+    "dur": 1.19,
+    "syllables_per_s": 5.0,
+    "logprob": -0.655,
+    "weakest_word": [
+     "tout",
+     0.25
+    ],
+    "head_db": -31.7,
+    "tail_db": -52.7,
+    "heard": "Au réveil, tout est là!",
+    "score": 1.4
+   },
+   {
+    "take": 6,
+    "file": "v10_6.wav",
+    "sound_error": 0.571,
+    "dur": 1.1,
+    "syllables_per_s": 5.5,
+    "logprob": -0.58,
+    "weakest_word": [
+     "revoir.",
+     0.75
+    ],
+    "head_db": -43.1,
+    "tail_db": -68.0,
+    "heard": "Au revoir.",
+    "score": 7.688
+   },
+   {
+    "take": 7,
+    "file": "v10_7.wav",
+    "sound_error": 0.571,
+    "dur": 2.72,
+    "syllables_per_s": 2.2,
+    "logprob": -0.782,
+    "weakest_word": [
+     "tout",
+     0.36
+    ],
+    "head_db": -51.4,
+    "tail_db": -2.3,
+    "heard": "Au revoir, tout à l'heure.",
+    "score": 12.907
+   },
+   {
+    "take": 8,
+    "file": "v10_8.wav",
+    "sound_error": 0.571,
+    "dur": 1.06,
+    "syllables_per_s": 5.7,
+    "logprob": -0.589,
+    "weakest_word": [
+     "tout",
+     0.29
+    ],
+    "head_db": -68.9,
+    "tail_db": -40.2,
+    "heard": "Au revoir tout à l'heure.",
+    "score": 8.153
+   },
+   {
+    "take": 9,
+    "file": "v10_9.wav",
+    "sound_error": 0.0,
+    "dur": 0.92,
+    "syllables_per_s": 6.5,
+    "logprob": -0.632,
+    "weakest_word": [
+     "tout",
+     0.42
+    ],
+    "head_db": -41.8,
+    "tail_db": -36.1,
+    "heard": "Au reveil, tout est là !",
+    "score": 1.649
+   }
+  ]
+ },
+ "v11": {
+  "text": "Père Noël et Compagnie. Livré avant le matin.",
+  "chosen": 0,
+  "takes": [
+   {
+    "take": 0,
+    "file": "v11_0.wav",
+    "sound_error": 0.0,
+    "dur": 2.4,
+    "syllables_per_s": 5.8,
+    "logprob": -0.336,
+    "weakest_word": [
+     "livrée",
+     0.7
+    ],
+    "head_db": -61.2,
+    "tail_db": -59.2,
+    "heard": "Père Noël et compagnie, livrée avant le matin.",
+    "score": 0.652
+   },
+   {
+    "take": 1,
+    "file": "v11_1.wav",
+    "sound_error": 0.029,
+    "dur": 2.48,
+    "syllables_per_s": 5.6,
+    "logprob": -0.465,
+    "weakest_word": [
+     "livrée",
+     0.75
+    ],
+    "head_db": -69.7,
+    "tail_db": -32.0,
+    "heard": "Père Noël est compagnie, livrée avant la matin.",
+    "score": 1.058
+   },
+   {
+    "take": 2,
+    "file": "v11_2.wav",
+    "sound_error": 0.0,
+    "dur": 2.18,
+    "syllables_per_s": 6.4,
+    "logprob": -0.528,
+    "weakest_word": [
+     "Livrez",
+     0.41
+    ],
+    "head_db": -58.5,
+    "tail_db": -44.6,
+    "heard": "Père Noël est compagnie. Livrez avant le matin.",
+    "score": 1.491
+   },
+   {
+    "take": 3,
+    "file": "v11_3.wav",
+    "sound_error": 0.0,
+    "dur": 2.66,
+    "syllables_per_s": 5.3,
+    "logprob": -0.384,
+    "weakest_word": [
+     "Livrez",
+     0.58
+    ],
+    "head_db": -67.6,
+    "tail_db": -17.7,
+    "heard": "Père Noël est compagnie. Livrez avant le matin.",
+    "score": 2.038
+   }
+  ]
+ }
+}

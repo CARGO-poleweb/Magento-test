@@ -31,7 +31,7 @@ SHOTS:
 - 0.0–4.6  Hook. Léa's house close (h≈4.3). 1.3 flag snaps up · 1.9 letter rises · 2.7 launches, camera follows it up
   and out. Date line « 24 décembre · 21 h 47 ». VO v01 @0.5.
 - 4.6–10.6 Scale. Pull back to the whole archipelago, letters stream from every house. « Des millions de lettres. »
-  then « Une nuit. Zéro retard. ». VO v02 @4.9, v03 @7.9. 9.4 whip up to the HQ.
+  then « Une nuit. Zéro retard. ». VO v02 @4.75, v03 @7.3 (ends before the whip so « seule nuit » stays clear). 9.4 whip up to the HQ.
 - 10.6–14.8 Reveal. HQ island, letters pour into the funnel. Title « Père Noël & Cie » lands 13.0 on the bar.
   14.0 roof flies off, front walls sink, camera dives in. VO v04 @10.9.
 - 14.8–28.6 Proof. Tracking card (Reçue · Triée · Fabriquée · Emballée · Chargée · Livrée).

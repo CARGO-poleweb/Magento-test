@@ -301,12 +301,20 @@ outL = L + 0.28 * wetL
 outR = R + 0.28 * wetR
 
 # ---------------------------------------------------------------- duck under the voice
-vo = [(0.5, 2.944), (4.9, 2.496), (7.9, 2.197), (10.9, 2.603), (15.4, 1.536), (18.8, 2.048), (22.1, 1.237), (25.1, 2.219), (29.4, 2.773), (36.6, 1.323), (41.0, 2.688)]
+# the voice-over clips, read from the composition so the ducking follows every edit
+import re as _re
+
+_html = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "index.html"), encoding="utf-8").read()
+vo = [
+    (float(m.group(1)), float(m.group(2)))
+    for m in _re.finditer(r'<audio id="vo\d+"[^>]*data-start="([\d.]+)" data-duration="([\d.]+)"', _html)
+]
+assert len(vo) == 11, vo
 tt = np.arange(N) / SR
 duck = np.ones(N)
 for s0, d in vo:
     a = np.clip((tt - (s0 - 0.12)) / 0.12, 0, 1) * np.clip(((s0 + d + 0.25) - tt) / 0.25, 0, 1)
-    duck = np.minimum(duck, 1 - 0.5 * a)
+    duck = np.minimum(duck, 1 - 0.6 * a)
 outL *= duck
 outR *= duck
 
