@@ -1,0 +1,464 @@
+<!doctype html>
+<html
+  lang="fr"
+  data-composition-variables='[
+  {"id":"color-ink","type":"color","label":"Texte","default":"#FFF6E8"},
+  {"id":"color-accent","type":"color","label":"Accent","default":"#F4B63F"},
+  {"id":"color-brand","type":"color","label":"Rouge marque","default":"#C8202A"},
+  {"id":"font-display","type":"string","label":"Police titres","default":"Outfit"}
+]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Père Noël &amp; Cie — Livré avant le matin</title>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/vendor/three.umd.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Outfit";
+        src: url("assets/fonts/Outfit-var.woff2") format("woff2");
+        font-weight: 100 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Caveat";
+        src: url("assets/fonts/Caveat-600.woff2") format("woff2");
+        font-weight: 600;
+        font-display: block;
+      }
+      :root {
+        --color-ink: #fff6e8;
+        --color-accent: #f4b63f;
+        --color-brand: #c8202a;
+        --font-display: "Outfit";
+        --card: #fff8ee;
+        --card-ink: #1c2433;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0f2140;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        font-family: var(--font-display), sans-serif;
+        color: var(--color-ink);
+      }
+      #sky,
+      #world,
+      .layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #sky-night {
+        background: radial-gradient(ellipse 120% 95% at 72% 16%, #2e5087 0%, #1a3461 46%, #0f2140 100%);
+      }
+      #sky-dawn {
+        opacity: 0;
+        background: radial-gradient(ellipse 120% 100% at 28% 22%, #fff0d9 0%, #f9cfa6 50%, #e9a487 100%);
+      }
+      #sky-red {
+        opacity: 0;
+        background: radial-gradient(ellipse 90% 90% at 34% 52%, #d5323b 0%, var(--color-brand) 55%, #a9161f 100%);
+      }
+      #moon {
+        position: absolute;
+        left: 1500px;
+        top: 96px;
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: #fff3d6;
+      }
+      #moon i {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(214, 196, 160, 0.55);
+      }
+      #world {
+        display: block;
+      }
+      .title {
+        position: absolute;
+        left: 192px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        text-shadow: 0 4px 24px rgba(8, 18, 40, 0.45);
+      }
+      .title .w {
+        display: inline-block;
+        white-space: pre;
+      }
+      .accent {
+        color: var(--color-accent);
+      }
+      #date {
+        top: 132px;
+        padding: 16px 26px 18px;
+        font-size: 38px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        background: #14284a;
+        border: 3px solid rgba(255, 246, 232, 0.85);
+        outline: 3px solid #14284a;
+        border-radius: 12px;
+        text-shadow: none;
+      }
+      #t1-line,
+      #t2-line {
+        bottom: 168px;
+        font-size: 108px;
+      }
+      #t3-line {
+        top: 104px;
+        font-size: 128px;
+      }
+      /* tracking card */
+      #card {
+        position: absolute;
+        left: 192px;
+        top: 118px;
+        width: 1010px;
+        padding: 26px 34px 30px;
+        background: var(--card);
+        color: var(--card-ink);
+        border-radius: 22px;
+        box-shadow: 0 18px 40px rgba(6, 14, 32, 0.35);
+      }
+      #card .head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      #card .head .who {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      #card .seal {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #d7262e;
+      }
+      #card .status {
+        position: relative;
+        width: 300px;
+        height: 36px;
+        font-size: 28px;
+        font-weight: 600;
+        text-align: right;
+      }
+      #card .status span {
+        position: absolute;
+        right: 0;
+        top: 0;
+        white-space: nowrap;
+      }
+      #st-live {
+        color: #5b6577;
+      }
+      #st-route {
+        color: #c8202a;
+        opacity: 0;
+      }
+      #st-done {
+        color: #1f7a4d;
+        opacity: 0;
+      }
+      #card .steps {
+        position: relative;
+        display: flex;
+        justify-content: space-between;
+        margin-top: 26px;
+      }
+      #card .rail,
+      #card .fill {
+        position: absolute;
+        left: 52px;
+        top: 17px;
+        height: 4px;
+        border-radius: 2px;
+      }
+      #card .rail {
+        right: 52px;
+        background: #dde1e8;
+      }
+      #card .fill {
+        width: 836px;
+        background: var(--color-accent);
+        transform-origin: 0 50%;
+        transform: scaleX(0);
+      }
+      .step {
+        position: relative;
+        width: 140px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        font-size: 28px;
+        font-weight: 600;
+        color: #646d80;
+      }
+      .step .node {
+        position: relative;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #fff;
+        border: 4px solid #cfd5df;
+      }
+      .step .on {
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        background: var(--color-accent);
+        transform: scale(0);
+      }
+      .step .on svg {
+        position: absolute;
+        left: 8px;
+        top: 9px;
+      }
+      .step .lbl {
+        position: relative;
+      }
+      .step .lbl b {
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: var(--card-ink);
+        font-weight: 700;
+        opacity: 0;
+        white-space: nowrap;
+      }
+      /* end card */
+      #end-wrap {
+        position: absolute;
+        left: 1000px;
+        top: 318px;
+        width: 760px;
+      }
+      #wordmark {
+        font-size: 150px;
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        line-height: 0.92;
+        clip-path: inset(0 100% 0 0);
+      }
+      #wordmark .amp {
+        /* a lighter gold than the accent: 3:1 on the brightest part of the red */
+        color: #ffc857;
+      }
+      #tagline {
+        margin-top: 34px;
+        font-size: 50px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      #tagline .w {
+        display: inline-block;
+        white-space: pre;
+      }
+      #cta {
+        margin-top: 26px;
+        font-size: 32px;
+        font-weight: 500;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="46"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- sky behind the world -->
+      <div id="sky" class="clip" data-start="0" data-duration="46" data-track-index="0" style="z-index: 1">
+        <div id="sky-night" class="layer"></div>
+        <div id="sky-dawn" class="layer"></div>
+        <div id="sky-red" class="layer"></div>
+        <div id="moon">
+          <i style="left: 34px; top: 40px; width: 30px; height: 30px"></i>
+          <i style="left: 88px; top: 78px; width: 22px; height: 22px"></i>
+          <i style="left: 56px; top: 100px; width: 14px; height: 14px"></i>
+        </div>
+      </div>
+
+      <!-- the isometric world (Three.js, drawn from timeline time) -->
+      <canvas id="world" class="clip" data-start="0" data-duration="46" data-track-index="1" width="1920" height="1080" style="z-index: 2"></canvas>
+
+      <!-- titles -->
+      <div id="t0" class="clip" data-start="0.2" data-duration="4.3" data-track-index="2" style="z-index: 5">
+        <div id="date" class="title"><span class="w">24 décembre </span><span class="w">· </span><span class="w">21 h 47</span></div>
+      </div>
+      <div id="t1" class="clip" data-start="5.2" data-duration="2.75" data-track-index="2" style="z-index: 5">
+        <div id="t1-line" class="title"><span class="w">Des </span><span class="w">millions </span><span class="w">de </span><span class="w">lettres.</span></div>
+      </div>
+      <div id="t2" class="clip" data-start="8.1" data-duration="2.15" data-track-index="2" style="z-index: 5">
+        <div id="t2-line" class="title"><span class="w">Une </span><span class="w">nuit. </span><span class="w accent">Zéro </span><span class="w accent">retard.</span></div>
+      </div>
+      <div id="t3" class="clip" data-start="12.85" data-duration="1.75" data-track-index="2" style="z-index: 5">
+        <div id="t3-line" class="title"><span class="w">Père </span><span class="w">Noël </span><span class="w accent">& </span><span class="w">Cie</span></div>
+      </div>
+
+      <!-- live tracking card: the company's own product -->
+      <div id="track" class="clip" data-start="14.9" data-duration="24.8" data-track-index="3" style="z-index: 6">
+        <div id="card">
+          <div class="head">
+            <div class="who"><span class="seal"></span>Lettre de Léa, 7 ans</div>
+            <div class="status">
+              <span id="st-live">Suivi en direct</span>
+              <span id="st-route">En livraison</span>
+              <span id="st-done">Livrée · 06 h 58</span>
+            </div>
+          </div>
+          <div class="steps">
+            <div class="rail"></div>
+            <div class="fill" id="fill"></div>
+            <div class="step" id="s1"><div class="node"><div class="on"><svg width="22" height="18" viewBox="0 0 22 18"><path d="M2 9l6 6L20 3" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="lbl">Reçue<b>Reçue</b></div></div>
+            <div class="step" id="s2"><div class="node"><div class="on"><svg width="22" height="18" viewBox="0 0 22 18"><path d="M2 9l6 6L20 3" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="lbl">Triée<b>Triée</b></div></div>
+            <div class="step" id="s3"><div class="node"><div class="on"><svg width="22" height="18" viewBox="0 0 22 18"><path d="M2 9l6 6L20 3" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="lbl">Fabriquée<b>Fabriquée</b></div></div>
+            <div class="step" id="s4"><div class="node"><div class="on"><svg width="22" height="18" viewBox="0 0 22 18"><path d="M2 9l6 6L20 3" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="lbl">Emballée<b>Emballée</b></div></div>
+            <div class="step" id="s5"><div class="node"><div class="on"><svg width="22" height="18" viewBox="0 0 22 18"><path d="M2 9l6 6L20 3" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="lbl">Chargée<b>Chargée</b></div></div>
+            <div class="step" id="s6"><div class="node"><div class="on"><svg width="22" height="18" viewBox="0 0 22 18"><path d="M2 9l6 6L20 3" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div class="lbl">Livrée<b>Livrée</b></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- end card -->
+      <div id="end" class="clip" data-start="40.75" data-duration="5.25" data-track-index="2" style="z-index: 5">
+        <div id="end-wrap">
+          <div id="wordmark">Père Noël<br /><span class="amp">&amp;</span> Cie</div>
+          <div id="tagline"><span class="w">Une </span><span class="w">nuit. </span><span class="w">Tous </span><span class="w">les </span><span class="w">toits.</span></div>
+          <div id="cta">Lettres acceptées jusqu'au 24 décembre, minuit.</div>
+        </div>
+      </div>
+
+      <!-- voice-over (Kokoro, ff_siwis) -->
+      <audio id="vo01" class="clip" src="assets/voice/v01.wav" data-start="0.5" data-duration="2.944" data-volume="1" data-track-index="10"></audio>
+      <audio id="vo02" class="clip" src="assets/voice/v02.wav" data-start="4.9" data-duration="2.496" data-volume="1" data-track-index="10"></audio>
+      <audio id="vo03" class="clip" src="assets/voice/v03.wav" data-start="7.9" data-duration="2.197" data-volume="1" data-track-index="10"></audio>
+      <audio id="vo04" class="clip" src="assets/voice/v04.wav" data-start="10.9" data-duration="2.603" data-volume="1" data-track-index="10"></audio>
+      <audio id="vo05" class="clip" src="assets/voice/v05.wav" data-start="15.4" data-duration="1.536" data-volume="1" data-track-index="10"></audio>
+      <audio id="vo06" class="clip" src="assets/voice/v06.wav" data-start="18.8" data-duration="2.048" data-volume="1" data-track-index="10"></audio>
+      <audio id="vo07" class="clip" src="assets/voice/v07.wav" data-start="22.1" data-duration="1.237" data-volume="1" data-track-index="10"></audio>
+      <audio id="vo08" class="clip" src="assets/voice/v08.wav" data-start="25.1" data-duration="2.219" data-volume="1" data-track-index="10"></audio>
+      <audio id="vo09" class="clip" src="assets/voice/v09.wav" data-start="29.4" data-duration="2.773" data-volume="1" data-track-index="10"></audio>
+      <audio id="vo10" class="clip" src="assets/voice/v10.wav" data-start="36.6" data-duration="1.323" data-volume="1" data-track-index="10"></audio>
+      <audio id="vo11" class="clip" src="assets/voice/v11.wav" data-start="41.0" data-duration="2.688" data-volume="1" data-track-index="10"></audio>
+
+      <!-- music bed -->
+      <audio id="music" class="clip" src="assets/music/bed.wav" data-start="0" data-duration="46" data-volume="0.5" data-track-index="12"></audio>
+
+      <!-- sound effects, each on a visible action -->
+      <audio id="fx-flag" class="clip" src="assets/sfx/pop.mp3" data-start="1.33" data-duration="0.7" data-volume="0.35" data-track-index="11"></audio>
+      <audio id="fx-launch" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="2.68" data-duration="0.57" data-volume="0.4" data-track-index="11"></audio>
+      <audio id="fx-whip" class="clip" src="assets/sfx/whoosh.mp3" data-start="9.5" data-duration="0.57" data-volume="0.45" data-track-index="11"></audio>
+      <audio id="fx-brand" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="13.0" data-duration="2.1" data-volume="0.4" data-track-index="11"></audio>
+      <audio id="fx-roof" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="13.95" data-duration="0.57" data-volume="0.35" data-track-index="13"></audio>
+      <audio id="fx-scan" class="clip" src="assets/sfx/ping.mp3" data-start="16.0" data-duration="1.3" data-volume="0.3" data-track-index="11"></audio>
+      <audio id="fx-s2" class="clip" src="assets/sfx/click-soft.mp3" data-start="17.03" data-duration="0.36" data-volume="0.4" data-track-index="13"></audio>
+      <audio id="fx-frame" class="clip" src="assets/sfx/pop.mp3" data-start="18.97" data-duration="0.7" data-volume="0.3" data-track-index="11"></audio>
+      <audio id="fx-wheel" class="clip" src="assets/sfx/key-press.mp3" data-start="19.68" data-duration="0.43" data-volume="0.35" data-track-index="11"></audio>
+      <audio id="fx-s3" class="clip" src="assets/sfx/click-soft.mp3" data-start="20.93" data-duration="0.36" data-volume="0.4" data-track-index="11"></audio>
+      <audio id="fx-box" class="clip" src="assets/sfx/click.mp3" data-start="22.37" data-duration="0.36" data-volume="0.3" data-track-index="11"></audio>
+      <audio id="fx-bow" class="clip" src="assets/sfx/pop.mp3" data-start="23.48" data-duration="0.7" data-volume="0.35" data-track-index="11"></audio>
+      <audio id="fx-s4" class="clip" src="assets/sfx/click-soft.mp3" data-start="23.93" data-duration="0.36" data-volume="0.4" data-track-index="13"></audio>
+      <audio id="fx-sack" class="clip" src="assets/sfx/pop.mp3" data-start="25.93" data-duration="0.7" data-volume="0.3" data-track-index="11"></audio>
+      <audio id="fx-riser" class="clip" src="assets/sfx/riser.mp3" data-start="26.0" data-duration="3.3" data-media-start="0.25" data-volume="0.35" data-track-index="13"></audio>
+      <audio id="fx-s5" class="clip" src="assets/sfx/click-soft.mp3" data-start="26.83" data-duration="0.36" data-volume="0.4" data-track-index="11"></audio>
+      <audio id="fx-launch2" class="clip" src="assets/sfx/impact-bass-2.mp3" data-start="29.0" data-duration="2.5" data-volume="0.4" data-track-index="11"></audio>
+      <audio id="fx-drop1" class="clip" src="assets/sfx/pop.mp3" data-start="31.25" data-duration="0.7" data-volume="0.22" data-track-index="13"></audio>
+      <audio id="fx-drop2" class="clip" src="assets/sfx/click-soft.mp3" data-start="32.1" data-duration="0.36" data-volume="0.3" data-track-index="11"></audio>
+      <audio id="fx-drop3" class="clip" src="assets/sfx/pop.mp3" data-start="32.8" data-duration="0.7" data-volume="0.22" data-track-index="11"></audio>
+      <audio id="fx-chimney" class="clip" src="assets/sfx/whoosh.mp3" data-start="34.6" data-duration="0.57" data-volume="0.4" data-track-index="11"></audio>
+      <audio id="fx-land" class="clip" src="assets/sfx/click.mp3" data-start="35.78" data-duration="0.36" data-volume="0.3" data-track-index="11"></audio>
+      <audio id="fx-s6" class="clip" src="assets/sfx/sparkle.mp3" data-start="36.93" data-duration="1.8" data-volume="0.3" data-track-index="11"></audio>
+      <audio id="fx-mark" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="40.0" data-duration="0.57" data-volume="0.35" data-track-index="11"></audio>
+    </div>
+
+    <script type="module" src="assets/world.js"></script>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const W = (sel) => gsap.utils.toArray(sel);
+      // per-word blur-in, no translate
+      const wordsIn = (sel, at, gap = 0.08) =>
+        W(sel).forEach((el, i) =>
+          tl.fromTo(el, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power3.out" }, at + i * gap),
+        );
+      const wordsOut = (sel, at, gap = 0.04) =>
+        W(sel).forEach((el, i) =>
+          tl.to(el, { opacity: 0, filter: "blur(8px)", duration: 0.14, ease: "power2.in" }, at + i * gap),
+        );
+
+      // hook: the time stamp
+      wordsIn("#date .w", 0.3, 0.1);
+      wordsOut("#date .w", 4.15);
+      // scale
+      wordsIn("#t1-line .w", 5.3);
+      wordsOut("#t1-line .w", 7.65);
+      wordsIn("#t2-line .w", 8.2, 0.11);
+      wordsOut("#t2-line .w", 9.95);
+      // reveal: the company
+      wordsIn("#t3-line .w", 13.0, 0.07);
+      wordsOut("#t3-line .w", 14.05);
+
+      // tracking card enters with the dive, steps check off on their actions
+      tl.fromTo("#card", { opacity: 0, y: -24, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: "expo.out" }, 15.0);
+      const steps = [
+        ["#s1", 15.0],
+        ["#s2", 17.0],
+        ["#s3", 20.9],
+        ["#s4", 23.9],
+        ["#s5", 26.8],
+        ["#s6", 36.9],
+      ];
+      steps.forEach(([id, at], i) => {
+        tl.fromTo(`${id} .on`, { scale: 0 }, { scale: 1, duration: 0.42, ease: "back.out(2.2)" }, at);
+        tl.fromTo(`${id} .lbl b`, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, at);
+        if (i > 0) tl.to("#fill", { scaleX: i / 5, duration: 0.45, ease: "power3.out" }, at - 0.25);
+      });
+      tl.to("#st-live", { opacity: 0, duration: 0.2 }, 29.0);
+      tl.fromTo("#st-route", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 29.05);
+      tl.to("#st-route", { opacity: 0, duration: 0.2 }, 36.85);
+      tl.fromTo("#st-done", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 36.95);
+      tl.to("#card", { opacity: 0, y: -16, filter: "blur(8px)", duration: 0.3, ease: "power2.in" }, 39.35);
+
+      // sky: dawn floods in the room, then the brand red
+      tl.to("#moon", { opacity: 0, duration: 0.01 }, 35.3);
+      tl.fromTo("#sky-dawn", { opacity: 0 }, { opacity: 1, duration: 1.1, ease: "power2.inOut" }, 36.3);
+      tl.fromTo("#sky-red", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.inOut" }, 40.05);
+
+      // end card
+      tl.fromTo("#wordmark", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.55, ease: "power3.out" }, 41.0);
+      wordsIn("#tagline .w", 41.75, 0.09);
+      tl.fromTo("#cta", { opacity: 0, filter: "blur(6px)" }, { opacity: 0.92, filter: "blur(0px)", duration: 0.3, ease: "power2.out" }, 42.6);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

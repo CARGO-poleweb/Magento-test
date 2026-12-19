@@ -1,0 +1,21 @@
+{
+  "name": "pere-noel-motion",
+  "version": "1.0.0",
+  "description": "Publicité motion design « Père Noël & Cie » (HyperFrames + Three.js)",
+  "scripts": {
+    "music": "python3 assets/music/make_bed.py",
+    "lint": "hyperframes lint",
+    "check": "hyperframes check",
+    "preview": "hyperframes preview",
+    "render": "hyperframes render -o renders/pere-noel-cie.mp4"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "hyperframes": "^0.10.51",
+    "three": "^0.187.0"
+  },
+  "private": true
+}
